@@ -354,6 +354,10 @@
           </button>
         </div>
         <div id="copyFeedback" class="hidden text-xs font-medium text-emerald-400"></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-3">
+          <div id="trainSummary" class="text-sm font-semibold text-slate-100 tabular-nums"></div>
+          <div id="trainNote" class="mt-1 text-xs text-slate-400">Team lines can add up to more than this, because substitutes used by one team leave fewer troops for later teams.</div>
+        </div>
 
         <div class="overflow-x-auto rounded-xl border border-slate-800 -mx-1 sm:mx-0">
           <table class="w-full min-w-[780px] border-collapse text-left text-xs sm:text-sm">
@@ -532,6 +536,30 @@
 
     function buildAbsoluteLabel(team) {
       return `${team.inf.toLocaleString()} Inf / ${team.cav.toLocaleString()} Cav / ${team.arch.toLocaleString()} Arch`;
+    }
+
+    function formatMissingTypes(counts) {
+      return [['inf', 'Inf'], ['cav', 'Cav'], ['arch', 'Arch']]
+        .filter(([key]) => counts[key] > 0)
+        .map(([key, label]) => `${counts[key].toLocaleString()} ${label}`)
+        .join(' / ');
+    }
+
+    function buildMissingLabel(team) {
+      const text = team.isBuffer
+        ? (team.missingAny > 0 ? `${team.missingAny.toLocaleString()} troops (any type)` : '')
+        : formatMissingTypes(team.missing);
+      return text ? `Missing: ${text}` : '✓ Complete';
+    }
+
+    function buildTrainLabel(toTrain, toTrainAny) {
+      const parts = [];
+      const types = formatMissingTypes(toTrain);
+      if (types) parts.push(types);
+      if (toTrainAny > 0) parts.push(`${toTrainAny.toLocaleString()} troops of any type`);
+      return parts.length
+        ? `Troops to train: ${parts.join(' + ')}`
+        : '✓ No troops to train';
     }
 
     function getExcludedSet() {
@@ -916,8 +944,46 @@
         });
       }
 
+      // Shortfall against the ratio. The buffer team breaks the ratio by design,
+      // so it is judged only on being filled to its cap.
+      const required = { inf: 0, cav: 0, arch: 0 };
+      let bufferCap = 0;
+      teamSpecs.forEach((team) => {
+        if (team.isBuffer) {
+          bufferCap = team.cap;
+          team.missingAny = Math.max(0, team.cap - team.total);
+          return;
+        }
+        const ratios = team.isStarter ? starterRatios : joinerRatios;
+        const inf = Math.round(team.cap * (ratios.inf / 100));
+        const cav = Math.round(team.cap * (ratios.cav / 100));
+        const arch = Math.max(0, team.cap - inf - cav);
+        required.inf += inf;
+        required.cav += cav;
+        required.arch += arch;
+        team.missing = {
+          inf: Math.max(0, inf - team.inf),
+          cav: Math.max(0, cav - team.cav),
+          arch: Math.max(0, arch - team.arch),
+        };
+      });
+
+      // Totals to train come from the overall inventory, not from adding up team lines
+      const toTrain = {
+        inf: Math.max(0, required.inf - availInf),
+        cav: Math.max(0, required.cav - availCav),
+        arch: Math.max(0, required.arch - availArch),
+      };
+      const spare =
+        availInf + toTrain.inf - required.inf +
+        (availCav + toTrain.cav - required.cav) +
+        (availArch + toTrain.arch - required.arch);
+      const toTrainAny = Math.max(0, bufferCap - spare);
+
       return {
         teamSpecs,
+        toTrain,
+        toTrainAny,
         remInf,
         remCav,
         remArch,
@@ -1039,7 +1105,7 @@
       }
 
       const excludedSet = getExcludedSet();
-      const { teamSpecs, remInf, remCav, remArch } = computeTroopAllocations({
+      const { teamSpecs, toTrain, toTrainAny, remInf, remCav, remArch } = computeTroopAllocations({
         teamCount,
         hasStarter,
         starterCap,
@@ -1073,12 +1139,16 @@
           const relLabel = buildRelativeLabel(team);
           const absLabel = buildAbsoluteLabel(team);
 
+          const missingLabel = buildMissingLabel(team);
+          const missingClass = missingLabel.startsWith('✓') ? 'text-emerald-300' : 'text-rose-300';
+
           const distCell = `
             <div class="font-semibold text-amber-300">${relLabel}</div>
             <div class="text-xs text-slate-300 tabular-nums mt-0.5">${absLabel}</div>
+            <div class="text-xs font-semibold tabular-nums mt-0.5 ${missingClass}">${missingLabel}</div>
           `;
 
-          const mdDist = `${relLabel} (${absLabel})`;
+          const mdDist = `${relLabel} (${absLabel}); ${missingLabel}`;
 
           mdLines.push(
             `| Team ${team.teamNum} | ${team.role} | ${team.cap.toLocaleString()} | ${mdDist} | ${team.total.toLocaleString()} | ${heroesText} |`
@@ -1110,6 +1180,10 @@
         '',
         `Remaining Reserves: ${remInf.toLocaleString()} Infantry, ${remCav.toLocaleString()} Cavalry, ${remArch.toLocaleString()} Archers.`
       );
+      const trainLabel = buildTrainLabel(toTrain, toTrainAny);
+      document.getElementById('trainSummary').textContent = trainLabel;
+      document.getElementById('trainNote').classList.toggle('hidden', trainLabel.startsWith('✓'));
+      mdLines.push(trainLabel);
       latestCopyText = mdLines.join('\n');
 
       renderRosterPanel(maxGen, excludedSet);
