@@ -256,6 +256,23 @@
           </select>
         </div>
 
+        <div class="space-y-2">
+          <label for="teamBalance" class="block text-sm font-semibold text-slate-200">
+            Team Balance
+          </label>
+          <p class="text-xs text-slate-400">
+            How joiner teams share troops when there are too few or spare ones. The rally starter is always filled first.
+          </p>
+          <select
+            id="teamBalance"
+            name="teamBalance"
+            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+          >
+            <option value="in_order" selected>Fill teams in order</option>
+            <option value="even">Spread evenly across joiners</option>
+          </select>
+        </div>
+
         <div id="customRatiosBox" class="hidden space-y-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 sm:p-5">
           <div id="customStarterGroup" class="space-y-3">
             <div class="text-xs font-bold uppercase tracking-wider text-amber-300">
@@ -478,6 +495,7 @@
       'starterCap',
       'joinerCap',
       'distributionChoice',
+      'teamBalance',
       'starterInfPct',
       'starterCavPct',
       'starterArchPct',
@@ -803,6 +821,39 @@
      * - Joiner teams: exact whole troop counts up to joinerCap with standard 1% / 17% / 82% split
      *   and smooth Archer drain on the final buffer team without dropping archers to 0 prematurely.
      */
+    function shareEvenly(amount, limits) {
+      // Equal shares that never exceed a team's limit; rounding goes to the teams with most room
+      const shares = new Array(limits.length).fill(0);
+      const order = limits.map((_, i) => i).sort((a, b) => limits[a] - limits[b]);
+      let left = amount;
+      order.forEach((i, position) => {
+        shares[i] = Math.min(limits[i], Math.floor(left / (order.length - position)));
+        left -= shares[i];
+      });
+      return shares;
+    }
+
+    // "Spread evenly" mode: every joiner gets the same share of each troop type
+    function planEvenJoiners(count, cap, ratios, available) {
+      const targetInf = Math.round(cap * (ratios.inf / 100));
+      const plan = Array.from({ length: count }, () => ({ inf: 0, cav: 0, arch: 0 }));
+      const left = { ...available };
+      const give = (type, teamLimit) => {
+        const limits = plan.map((t) => Math.max(0, Math.min(teamLimit(t), cap - t.inf - t.cav - t.arch)));
+        const wanted = limits.reduce((sum, n) => sum + n, 0);
+        shareEvenly(Math.min(left[type], wanted), limits).forEach((n, i) => {
+          plan[i][type] += n;
+          left[type] -= n;
+        });
+      };
+      give('inf', () => targetInf);
+      give('arch', () => cap - targetInf); // spare Archers replace Cavalry
+      give('cav', () => cap);
+      give('inf', () => cap); // fill any remaining gap
+      give('arch', () => cap);
+      return plan;
+    }
+
     function computeTroopAllocations(params) {
       const {
         teamCount,
@@ -814,6 +865,7 @@
         availArch,
         starterRatios,
         joinerRatios,
+        balance,
       } = params;
 
       let remInf = availInf;
@@ -847,7 +899,7 @@
           role: 'Rally Starter',
           cap: starterCap,
           isStarter: true,
-          isBuffer: false,
+          takesSpare: false,
           ratioLabel,
           inf: actualInf,
           cav: actualCav,
@@ -857,6 +909,11 @@
       }
 
       const startTeamNum = hasStarter ? 2 : 1;
+      const isEven = balance === 'even';
+      const evenPlan = isEven
+        ? planEvenJoiners(joinerCount, joinerCap, joinerRatios, { inf: remInf, cav: remCav, arch: remArch })
+        : null;
+
       for (let j = 1; j <= joinerCount; j += 1) {
         const teamNum = startTeamNum + j - 1;
         const isFinalJoiner = j === joinerCount;
@@ -865,7 +922,12 @@
         let cav = 0;
         let arch = 0;
 
-        if (!isFinalJoiner) {
+        if (isEven) {
+          ({ inf, cav, arch } = evenPlan[j - 1]);
+          remInf -= inf;
+          remCav -= cav;
+          remArch -= arch;
+        } else if (!isFinalJoiner) {
           const jInfTarget = Math.round(joinerCap * (joinerRatios.inf / 100));
           const jCavTarget = Math.round(joinerCap * (joinerRatios.cav / 100));
           const jArchTarget = Math.max(0, joinerCap - jInfTarget - jCavTarget);
@@ -925,10 +987,10 @@
         const total = inf + cav + arch;
         teamSpecs.push({
           teamNum,
-          role: isFinalJoiner ? `Joiner ${j} (Gets Remaining Troops)` : `Joiner ${j}`,
+          role: isFinalJoiner && !isEven ? `Joiner ${j} (Gets Remaining Troops)` : `Joiner ${j}`,
           cap: joinerCap,
           isStarter: false,
-          isBuffer: isFinalJoiner,
+          takesSpare: isEven || isFinalJoiner,
           ratioLabel: null,
           inf,
           cav,
@@ -937,10 +999,10 @@
         });
       }
 
-      // Shortfall against the ratio, for every team. On the buffer team, extra Archers
+      // Shortfall against the ratio, for every team. On teams that take spare troops, extra Archers
       // standing in for Cavalry are fine, because it drains spare troops.
       const required = { inf: 0, cav: 0, arch: 0 };
-      let bufferCav = 0;
+      let flexibleCav = 0;
       teamSpecs.forEach((team) => {
         const ratios = team.isStarter ? starterRatios : joinerRatios;
         const inf = Math.round(team.cap * (ratios.inf / 100));
@@ -948,8 +1010,8 @@
         const arch = Math.max(0, team.cap - inf - cav);
         required.inf += inf;
         required.arch += arch;
-        const standIns = team.isBuffer ? Math.max(0, team.arch - arch) : 0;
-        if (team.isBuffer) bufferCav = cav;
+        const standIns = team.takesSpare ? Math.max(0, team.arch - arch) : 0;
+        if (team.takesSpare) flexibleCav += cav;
         else required.cav += cav;
         team.missing = {
           inf: Math.max(0, inf - team.inf),
@@ -964,10 +1026,10 @@
         cav: Math.max(0, required.cav - availCav),
         arch: Math.max(0, required.arch - availArch),
       };
-      const spareForBufferCav =
+      const spareForFlexibleCav =
         availCav + toTrain.cav - required.cav +
         (availArch + toTrain.arch - required.arch);
-      toTrain.cav += Math.max(0, bufferCav - spareForBufferCav);
+      toTrain.cav += Math.max(0, flexibleCav - spareForFlexibleCav);
 
       return {
         teamSpecs,
@@ -1103,6 +1165,7 @@
         availArch,
         starterRatios,
         joinerRatios,
+        balance: document.getElementById('teamBalance').value,
       });
 
       const heroAssignments = assignHeroesForTeams(teamSpecs, maxGen, excludedSet);
