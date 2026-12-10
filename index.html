@@ -938,7 +938,7 @@
       }
 
       // Shortfall against the ratio, for every team. On the buffer team, extra Archers
-      // (or Infantry) standing in for Cavalry are fine, because it drains spare troops.
+      // standing in for Cavalry are fine, because it drains spare troops.
       const required = { inf: 0, cav: 0, arch: 0 };
       let bufferCav = 0;
       teamSpecs.forEach((team) => {
@@ -948,7 +948,7 @@
         const arch = Math.max(0, team.cap - inf - cav);
         required.inf += inf;
         required.arch += arch;
-        const standIns = team.isBuffer ? Math.max(0, team.inf - inf) + Math.max(0, team.arch - arch) : 0;
+        const standIns = team.isBuffer ? Math.max(0, team.arch - arch) : 0;
         if (team.isBuffer) bufferCav = cav;
         else required.cav += cav;
         team.missing = {
@@ -966,7 +966,6 @@
       };
       const spareForBufferCav =
         availCav + toTrain.cav - required.cav +
-        (availInf + toTrain.inf - required.inf) +
         (availArch + toTrain.arch - required.arch);
       toTrain.cav += Math.max(0, bufferCav - spareForBufferCav);
 
