@@ -218,14 +218,15 @@
               Max Troop Capacity for Each Joiner Team <span class="text-rose-400">*</span>
             </label>
             <p class="text-xs text-slate-400">
-              Explicitly required—no hidden default is assumed. Enter the exact troop cap per joiner team (for example, <code class="text-amber-300">90000</code>).
+              Default 90,000, change it to your own cap.
             </p>
             <input
               id="joinerCap"
               name="joinerCap"
               type="number"
-              min="1"
-              step="1"
+              min="0"
+              step="5000"
+              value="90000"
               placeholder="Enter exact joiner team capacity, e.g. 90000"
               required
               class="w-full rounded-xl border border-amber-500/50 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
@@ -1006,7 +1007,7 @@
         return;
       }
       if (!joinerCapRaw || !Number.isFinite(joinerCap) || joinerCap < 1) {
-        showBanner('error', 'Please explicitly enter the Max Troop Capacity for each joiner team (no hidden default is assumed).');
+        showBanner('error', 'Please explicitly enter the Max Troop Capacity for each joiner team.');
         return;
       }
 
@@ -1165,6 +1166,8 @@
     if (cachedState && cachedState.fields) {
       PERSISTED_INPUT_IDS.forEach((id) => {
         const el = document.getElementById(id);
+        // A blank joiner cap saved by an earlier version must not override the default
+        if (id === 'joinerCap' && cachedState.fields[id] === '') return;
         if (el && Object.prototype.hasOwnProperty.call(cachedState.fields, id) && cachedState.fields[id] !== undefined) {
           el.value = cachedState.fields[id];
         }
