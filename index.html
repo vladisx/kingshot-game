@@ -39,7 +39,7 @@
             Raging Bear Deployment Calculator
           </h1>
           <p class="max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-400">
-            Configure your unlocked hero generation, excluded heroes, troop reserves, starting rally cap, and exact joiner team cap. Every team displays both relative percentage split and exact absolute troop counts with smooth Archer drain. Values save automatically in your browser.
+            Configure your unlocked hero generation, excluded heroes, troop reserves, starting rally cap, and exact joiner team cap. Combines heroes freely across generations with a moderate preference for pairing Attack and Lethality heroes on the same team, using Utility heroes only when no offensive/hybrid hero remains in that class.
           </p>
         </div>
         <button
@@ -58,7 +58,7 @@
       <section class="panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-5 sm:space-y-6">
         <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4">
           <h2 class="text-base sm:text-lg font-bold text-white">1. Hero Generation, Exclusions, Teams &amp; Mode</h2>
-          <span class="text-xs font-semibold text-amber-300">Max 1 Infantry • 1 Cavalry • 1 Archer per Team</span>
+          <span class="text-xs font-semibold text-amber-300">Any Gen Mix • Max 1 Inf • 1 Cav • 1 Arch per Team</span>
         </div>
 
         <!-- Unlocked Hero Generations Dropdown -->
@@ -67,7 +67,7 @@
             Unlocked Hero Generations <span class="text-rose-400">*</span>
           </label>
           <p class="text-xs text-slate-400">
-            Selecting a generation dynamically filters both the Excluded Heroes checkboxes and the Unlocked Hero Roster below to show only heroes available up to that generation.
+            Selecting a generation dynamically filters both the Excluded Heroes checkboxes and the Unlocked Hero Roster below to show only heroes available up to that generation. Any unlocked generation can be mixed freely on the same team.
           </p>
           <select
             id="unlockedGen"
@@ -359,7 +359,7 @@
           <div class="min-w-0">
             <h2 class="text-base sm:text-lg font-bold text-white">Team Troop Distribution &amp; Assigned Heroes</h2>
             <p class="text-xs text-slate-400">
-              Every team shows both relative percentage split and exact absolute troop counts. Slot 1 rally-starting hero listed first; max 1 Infantry, 1 Cavalry, and 1 Archer per team.
+              Heroes from any unlocked generation can be combined on the same team (max 1 Infantry, 1 Cavalry, and 1 Archer per team), with a moderate preference for pairing an Attack hero and a Lethality hero on the same team.
             </p>
           </div>
           <button
@@ -371,9 +371,10 @@
           </button>
         </div>
         <div id="copyFeedback" class="hidden text-xs font-medium text-emerald-400"></div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-3 space-y-1">
+          <div id="pairSummary" class="text-sm font-semibold text-emerald-300 tabular-nums"></div>
           <div id="trainSummary" class="text-sm font-semibold text-slate-100 tabular-nums"></div>
-          <div id="trainNote" class="mt-1 text-xs text-slate-400">Team lines can add up to more than this, because substitutes used by one team leave fewer troops for later teams.</div>
+          <div id="trainNote" class="text-xs text-slate-400">Team lines can add up to more than this, because substitutes used by one team leave fewer troops for later teams.</div>
         </div>
 
         <div class="overflow-x-auto rounded-xl border border-slate-800 -mx-1 sm:mx-0">
@@ -385,7 +386,7 @@
                 <th class="px-3.5 sm:px-4 py-3">Cap</th>
                 <th class="px-3.5 sm:px-4 py-3">Relative (%) &amp; Absolute Troops</th>
                 <th class="px-3.5 sm:px-4 py-3">Total Troops</th>
-                <th class="px-3.5 sm:px-4 py-3">Assigned Heroes (Slot 1 First; Max 1/Class)</th>
+                <th class="px-3.5 sm:px-4 py-3">Assigned Heroes (Any Gen Mix • Moderate Atk + Leth)</th>
               </tr>
             </thead>
             <tbody id="deploymentTableBody" class="divide-y divide-slate-800/80 bg-slate-950/50"></tbody>
@@ -399,7 +400,7 @@
           <div>
             <h2 class="text-base sm:text-lg font-bold text-white">Unlocked Hero Roster by Generation Level</h2>
             <p id="rosterSubtitle" class="text-xs text-slate-400">
-              Heroes available up to [Gen 5], labeled with generation level and troop class.
+              Heroes available up to [Gen 5], labeled with generation level, troop class, and offense focus.
             </p>
           </div>
           <div class="flex flex-wrap gap-2 text-xs">
@@ -417,65 +418,66 @@
 
     /**
      * Kingshot hero catalog with generation order (1..7 = Gen 1..7, 8 = Epic, 9 = Rare),
-     * display generation tag, canonical name, troop class, and rally starter priority.
+     * display generation tag, canonical name, troop class, rally starter priority,
+     * and offenseType ('lethality' | 'attack' | 'hybrid' | 'utility').
+     * Any unlocked generation can be combined freely within a single team.
      */
     const HERO_CATALOG = [
       // Gen 1
-      { name: 'Amadeus', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 95 },
-      { name: 'Helga', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 70 },
-      { name: 'Jabel', cls: 'Cavalry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 65 },
-      { name: 'Saul', cls: 'Archer', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 50 },
+      { name: 'Amadeus', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 95, offenseType: 'lethality' },
+      { name: 'Helga', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 70, offenseType: 'attack' },
+      { name: 'Jabel', cls: 'Cavalry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 65, offenseType: 'attack' },
+      { name: 'Saul', cls: 'Archer', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 50, offenseType: 'utility' },
 
       // Gen 2
-      { name: 'Zoe', cls: 'Infantry', genOrder: 2, genLabel: '[Gen 2]', starterPriority: 85 },
-      { name: 'Hilde', cls: 'Cavalry', genOrder: 2, genLabel: '[Gen 2]', starterPriority: 72 },
-      { name: 'Marlin', cls: 'Archer', genOrder: 2, genLabel: '[Gen 2]', starterPriority: 68 },
+      { name: 'Zoe', cls: 'Infantry', genOrder: 2, genLabel: '[Gen 2]', starterPriority: 85, offenseType: 'lethality' },
+      { name: 'Hilde', cls: 'Cavalry', genOrder: 2, genLabel: '[Gen 2]', starterPriority: 72, offenseType: 'hybrid' },
+      { name: 'Marlin', cls: 'Archer', genOrder: 2, genLabel: '[Gen 2]', starterPriority: 68, offenseType: 'attack' },
 
       // Gen 3
-      { name: 'Eric', cls: 'Infantry', genOrder: 3, genLabel: '[Gen 3]', starterPriority: 88 },
-      { name: 'Petra', cls: 'Cavalry', genOrder: 3, genLabel: '[Gen 3]', starterPriority: 96 },
-      { name: 'Jaeger', cls: 'Archer', genOrder: 3, genLabel: '[Gen 3]', starterPriority: 62 },
+      { name: 'Eric', cls: 'Infantry', genOrder: 3, genLabel: '[Gen 3]', starterPriority: 88, offenseType: 'utility' },
+      { name: 'Petra', cls: 'Cavalry', genOrder: 3, genLabel: '[Gen 3]', starterPriority: 96, offenseType: 'attack' },
+      { name: 'Jaeger', cls: 'Archer', genOrder: 3, genLabel: '[Gen 3]', starterPriority: 62, offenseType: 'lethality' },
 
       // Gen 4
-      { name: 'Alcar', cls: 'Infantry', genOrder: 4, genLabel: '[Gen 4]', starterPriority: 92 },
-      { name: 'Margot', cls: 'Cavalry', genOrder: 4, genLabel: '[Gen 4]', starterPriority: 84 },
-      { name: 'Rosa', cls: 'Archer', genOrder: 4, genLabel: '[Gen 4]', starterPriority: 94 },
+      { name: 'Alcar', cls: 'Infantry', genOrder: 4, genLabel: '[Gen 4]', starterPriority: 92, offenseType: 'lethality' },
+      { name: 'Margot', cls: 'Cavalry', genOrder: 4, genLabel: '[Gen 4]', starterPriority: 84, offenseType: 'attack' },
+      { name: 'Rosa', cls: 'Archer', genOrder: 4, genLabel: '[Gen 4]', starterPriority: 94, offenseType: 'attack' },
 
       // Gen 5
-      { name: 'Long Fei', cls: 'Infantry', genOrder: 5, genLabel: '[Gen 5]', starterPriority: 93 },
-      { name: 'Thrud', cls: 'Cavalry', genOrder: 5, genLabel: '[Gen 5]', starterPriority: 91 },
-      { name: 'Vivian', cls: 'Archer', genOrder: 5, genLabel: '[Gen 5]', starterPriority: 99 },
+      { name: 'Long Fei', cls: 'Infantry', genOrder: 5, genLabel: '[Gen 5]', starterPriority: 93, offenseType: 'lethality' },
+      { name: 'Thrud', cls: 'Cavalry', genOrder: 5, genLabel: '[Gen 5]', starterPriority: 91, offenseType: 'hybrid' },
+      { name: 'Vivian', cls: 'Archer', genOrder: 5, genLabel: '[Gen 5]', starterPriority: 99, offenseType: 'attack' },
 
       // Gen 6
-      { name: 'Triton', cls: 'Infantry', genOrder: 6, genLabel: '[Gen 6]', starterPriority: 97 },
-      { name: 'Sophia', cls: 'Cavalry', genOrder: 6, genLabel: '[Gen 6]', starterPriority: 95 },
-      { name: 'Yang', cls: 'Archer', genOrder: 6, genLabel: '[Gen 6]', starterPriority: 98 },
+      { name: 'Triton', cls: 'Infantry', genOrder: 6, genLabel: '[Gen 6]', starterPriority: 97, offenseType: 'utility' },
+      { name: 'Sophia', cls: 'Cavalry', genOrder: 6, genLabel: '[Gen 6]', starterPriority: 95, offenseType: 'lethality' },
+      { name: 'Yang', cls: 'Archer', genOrder: 6, genLabel: '[Gen 6]', starterPriority: 98, offenseType: 'attack' },
 
       // Gen 7
-      { name: 'Charles', cls: 'Infantry', genOrder: 7, genLabel: '[Gen 7]', starterPriority: 99 },
-      { name: 'Ava', cls: 'Cavalry', genOrder: 7, genLabel: '[Gen 7]', starterPriority: 98 },
-      { name: 'Wee & Woo', cls: 'Archer', genOrder: 7, genLabel: '[Gen 7]', starterPriority: 100 },
+      { name: 'Charles', cls: 'Infantry', genOrder: 7, genLabel: '[Gen 7]', starterPriority: 99, offenseType: 'lethality' },
+      { name: 'Ava', cls: 'Cavalry', genOrder: 7, genLabel: '[Gen 7]', starterPriority: 98, offenseType: 'attack' },
+      { name: 'Wee & Woo', cls: 'Archer', genOrder: 7, genLabel: '[Gen 7]', starterPriority: 100, offenseType: 'hybrid' },
 
       // Epic
-      { name: 'Chenko', cls: 'Infantry', genOrder: 8, genLabel: '[Epic]', starterPriority: 58 },
-      { name: 'Yeonwoo', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 56 },
-      { name: 'Amane', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 55 },
-      { name: 'Fahd', cls: 'Cavalry', genOrder: 8, genLabel: '[Epic]', starterPriority: 48 },
-      { name: 'Gordon', cls: 'Cavalry', genOrder: 8, genLabel: '[Epic]', starterPriority: 46 },
-      { name: 'Diana', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 44 },
-      { name: 'Howard', cls: 'Infantry', genOrder: 8, genLabel: '[Epic]', starterPriority: 45 },
-      { name: 'Quinn', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 42 },
+      { name: 'Chenko', cls: 'Infantry', genOrder: 8, genLabel: '[Epic]', starterPriority: 58, offenseType: 'lethality' },
+      { name: 'Yeonwoo', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 56, offenseType: 'lethality' },
+      { name: 'Amane', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 55, offenseType: 'attack' },
+      { name: 'Fahd', cls: 'Cavalry', genOrder: 8, genLabel: '[Epic]', starterPriority: 48, offenseType: 'attack' },
+      { name: 'Gordon', cls: 'Cavalry', genOrder: 8, genLabel: '[Epic]', starterPriority: 46, offenseType: 'utility' },
+      { name: 'Diana', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 44, offenseType: 'utility' },
+      { name: 'Howard', cls: 'Infantry', genOrder: 8, genLabel: '[Epic]', starterPriority: 45, offenseType: 'utility' },
+      { name: 'Quinn', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 42, offenseType: 'lethality' },
 
       // Rare
-      { name: 'Seth', cls: 'Infantry', genOrder: 9, genLabel: '[Rare]', starterPriority: 30 },
-      { name: 'Forrest', cls: 'Cavalry', genOrder: 9, genLabel: '[Rare]', starterPriority: 28 },
-      { name: 'Olive', cls: 'Archer', genOrder: 9, genLabel: '[Rare]', starterPriority: 26 },
-      { name: 'Edwin', cls: 'Infantry', genOrder: 9, genLabel: '[Rare]', starterPriority: 25 },
+      { name: 'Seth', cls: 'Infantry', genOrder: 9, genLabel: '[Rare]', starterPriority: 30, offenseType: 'utility' },
+      { name: 'Forrest', cls: 'Cavalry', genOrder: 9, genLabel: '[Rare]', starterPriority: 28, offenseType: 'utility' },
+      { name: 'Olive', cls: 'Archer', genOrder: 9, genLabel: '[Rare]', starterPriority: 26, offenseType: 'utility' },
+      { name: 'Edwin', cls: 'Infantry', genOrder: 9, genLabel: '[Rare]', starterPriority: 25, offenseType: 'utility' },
     ];
 
     const DEFAULT_EXCLUDED = new Set([]);
 
-    // Joiner rally-starter mapping by joiner index: Joiner 5 (Team 6) uses Margot when available
     const JOINER_STARTER_MAP = {
       1: 'Chenko',
       2: 'Amadeus',
@@ -618,9 +620,20 @@
       }
     }
 
-    /**
-     * Render generation-filtered hero exclusion checkboxes with generation tags and troop class.
-     */
+    function formatOffenseBadge(offenseType) {
+      if (offenseType === 'lethality') return 'Lethality';
+      if (offenseType === 'attack') return 'Attack';
+      if (offenseType === 'hybrid') return 'Atk + Leth';
+      return 'Utility';
+    }
+
+    function hasAttackAndLethalityOnTeam(heroes) {
+      const valid = (heroes || []).filter(Boolean);
+      const hasAttack = valid.some((h) => h.offenseType === 'attack' || h.offenseType === 'hybrid');
+      const hasLethality = valid.some((h) => h.offenseType === 'lethality' || h.offenseType === 'hybrid');
+      return hasAttack && hasLethality;
+    }
+
     function renderExcludedCheckboxes(presetSet = null) {
       const maxGen = parseInt(unlockedGenEl.value, 10) || 5;
       genFilterPillEl.textContent = `Showing up to [Gen ${maxGen}]`;
@@ -663,7 +676,7 @@
                     </span>
                   </span>
                   <span class="rounded-md bg-slate-800 px-2 py-1 text-[11px] sm:text-xs font-semibold text-slate-300 shrink-0">
-                    ${hero.cls}
+                    ${hero.cls} • ${formatOffenseBadge(hero.offenseType)}
                   </span>
                 </label>
               `;
@@ -714,13 +727,70 @@
 
     function formatHeroSlot(hero) {
       if (!hero) return 'Empty';
-      return `${hero.name} (${hero.genLabel} ${hero.cls})`;
+      return `${hero.name} (${hero.genLabel} ${hero.cls} • ${formatOffenseBadge(hero.offenseType)})`;
+    }
+
+    function isOffensiveOrHybrid(hero) {
+      return hero && (hero.offenseType === 'attack' || hero.offenseType === 'lethality' || hero.offenseType === 'hybrid');
     }
 
     /**
-     * Assign heroes per team with Slot 1 rally-starting hero first, max 1 hero per class
-     * (Infantry, Cavalry, Archer), joiner starter mapping (Margot on Team 6 / Joiner 5 when available),
-     * and Empty slots when unavailable.
+     * Moderate Attack + Lethality pairing score:
+     * - Combines heroes freely across unlocked generations.
+     * - Only uses Utility heroes when no Attack, Lethality, or Hybrid hero remains in the candidate pool.
+     * - Applies a moderate bonus (+18) when completing an Attack + Lethality pair on the same team.
+     */
+    function scoreCandidateHero(candidate, currentTeamHeroes, hasAnyOffensiveInCandidates) {
+      let score = candidate.starterPriority;
+
+      if (candidate.offenseType === 'hybrid') {
+        score += 14;
+      } else if (candidate.offenseType === 'lethality' || candidate.offenseType === 'attack') {
+        score += 10;
+      } else if (hasAnyOffensiveInCandidates) {
+        score -= 200;
+      }
+
+      const validTeam = (currentTeamHeroes || []).filter(Boolean);
+      const hasAttack = validTeam.some((h) => h.offenseType === 'attack' || h.offenseType === 'hybrid');
+      const hasLethality = validTeam.some((h) => h.offenseType === 'lethality' || h.offenseType === 'hybrid');
+
+      if (!hasAttack && !hasLethality) {
+        if (isOffensiveOrHybrid(candidate)) {
+          score += 5;
+        }
+      } else if (candidate.offenseType === 'attack' && hasLethality && !hasAttack) {
+        score += 18;
+      } else if (candidate.offenseType === 'lethality' && hasAttack && !hasLethality) {
+        score += 18;
+      } else if (candidate.offenseType === 'hybrid' && (hasAttack || hasLethality)) {
+        score += 14;
+      } else if (
+        (candidate.offenseType === 'attack' && hasAttack && !hasLethality) ||
+        (candidate.offenseType === 'lethality' && hasLethality && !hasAttack)
+      ) {
+        score -= 6;
+      }
+
+      return score;
+    }
+
+    function pickBestHero(candidates, currentTeamHeroes) {
+      if (!candidates.length) return null;
+      const hasAnyOffensiveInCandidates = candidates.some(isOffensiveOrHybrid);
+      return [...candidates].sort(
+        (a, b) =>
+          scoreCandidateHero(b, currentTeamHeroes, hasAnyOffensiveInCandidates) -
+            scoreCandidateHero(a, currentTeamHeroes, hasAnyOffensiveInCandidates) ||
+          b.starterPriority - a.starterPriority ||
+          a.genOrder - b.genOrder
+      )[0];
+    }
+
+    /**
+     * Assign heroes across all unlocked generations without generation restrictions per team,
+     * keeping max 1 hero per class (Infantry, Cavalry, Archer) and moderately preferring teams
+     * that combine Attack and Lethality heroes.
      */
     function assignHeroesForTeams(teamSpecs, maxGen, excludedSet) {
       const eligiblePool = HERO_CATALOG
@@ -743,16 +813,16 @@
 
         if (spec.isStarter) {
           for (const cls of ['Infantry', 'Cavalry', 'Archer']) {
-            const pick =
-              eligiblePool.find(
-                (h) =>
-                  h.cls === cls &&
-                  !usedHeroNames.has(normalizeName(h.name)) &&
-                  !reservedForJoinerStarters.has(normalizeName(h.name))
-              ) ||
-              eligiblePool.find(
-                (h) => h.cls === cls && !usedHeroNames.has(normalizeName(h.name))
-              );
+            const nonReserved = eligiblePool.filter(
+              (h) =>
+                h.cls === cls &&
+                !usedHeroNames.has(normalizeName(h.name)) &&
+                !reservedForJoinerStarters.has(normalizeName(h.name))
+            );
+            const fallback = eligiblePool.filter(
+              (h) => h.cls === cls && !usedHeroNames.has(normalizeName(h.name))
+            );
+            const pick = pickBestHero(nonReserved.length ? nonReserved : fallback, slots);
 
             if (pick) {
               usedHeroNames.add(normalizeName(pick.name));
@@ -788,16 +858,16 @@
 
           for (const cls of ['Infantry', 'Cavalry', 'Archer']) {
             if (teamClassesUsed.has(cls)) continue;
-            const filler =
-              eligiblePool.find(
-                (h) =>
-                  h.cls === cls &&
-                  !usedHeroNames.has(normalizeName(h.name)) &&
-                  !reservedForJoinerStarters.has(normalizeName(h.name))
-              ) ||
-              eligiblePool.find(
-                (h) => h.cls === cls && !usedHeroNames.has(normalizeName(h.name))
-              );
+            const nonReserved = eligiblePool.filter(
+              (h) =>
+                h.cls === cls &&
+                !usedHeroNames.has(normalizeName(h.name)) &&
+                !reservedForJoinerStarters.has(normalizeName(h.name))
+            );
+            const fallback = eligiblePool.filter(
+              (h) => h.cls === cls && !usedHeroNames.has(normalizeName(h.name))
+            );
+            const filler = pickBestHero(nonReserved.length ? nonReserved : fallback, slots);
 
             if (filler) {
               usedHeroNames.add(normalizeName(filler.name));
@@ -815,14 +885,7 @@
       return assignments;
     }
 
-    /**
-     * Compute troop allocations:
-     * - Rally Starter: relative ratios (default 10% Inf / 10% Cav / 80% Arch) up to starterCap.
-     * - Joiner teams: exact whole troop counts up to joinerCap with standard 1% / 17% / 82% split
-     *   and smooth Archer drain on the final buffer team without dropping archers to 0 prematurely.
-     */
     function shareEvenly(amount, limits) {
-      // Equal shares that never exceed a team's limit; rounding goes to the teams with most room
       const shares = new Array(limits.length).fill(0);
       const order = limits.map((_, i) => i).sort((a, b) => limits[a] - limits[b]);
       let left = amount;
@@ -833,7 +896,6 @@
       return shares;
     }
 
-    // "Spread evenly" mode: every joiner gets the same share of each troop type
     function planEvenJoiners(count, cap, ratios, available) {
       const targetInf = Math.round(cap * (ratios.inf / 100));
       const plan = Array.from({ length: count }, () => ({ inf: 0, cav: 0, arch: 0 }));
@@ -847,9 +909,9 @@
         });
       };
       give('inf', () => targetInf);
-      give('arch', () => cap - targetInf); // spare Archers replace Cavalry
+      give('arch', () => cap - targetInf);
       give('cav', () => cap);
-      give('inf', () => cap); // fill any remaining gap
+      give('inf', () => cap);
       give('arch', () => cap);
       return plan;
     }
@@ -956,7 +1018,6 @@
             deficit -= addInf;
           }
         } else {
-          // Smooth Archer drain across final joiner buffer up to joinerCap, filling remainder with Cav & Inf
           const minInfBuffer = Math.min(remInf, Math.round(joinerCap * (joinerRatios.inf / 100)));
           inf = minInfBuffer;
           remInf -= inf;
@@ -999,8 +1060,6 @@
         });
       }
 
-      // Shortfall against the ratio, for every team. On teams that take spare troops, extra Archers
-      // standing in for Cavalry are fine, because it drains spare troops.
       const required = { inf: 0, cav: 0, arch: 0 };
       let flexibleCav = 0;
       teamSpecs.forEach((team) => {
@@ -1020,7 +1079,6 @@
         };
       });
 
-      // Totals to train come from the overall inventory, not from adding up team lines
       const toTrain = {
         inf: Math.max(0, required.inf - availInf),
         cav: Math.max(0, required.cav - availCav),
@@ -1043,7 +1101,7 @@
     function renderRosterPanel(maxGen, excludedSet) {
       const rosterContainer = document.getElementById('rosterByGenContainer');
       const subtitleEl = document.getElementById('rosterSubtitle');
-      subtitleEl.textContent = `Showing heroes available up to [Gen ${maxGen}], labeled with generation level and troop class.`;
+      subtitleEl.textContent = `Showing heroes available up to [Gen ${maxGen}] (any unlocked generation may be combined on the same team), labeled with generation level, troop class, and offense focus.`;
 
       const groups = [
         { order: 1, label: '[Gen 1]', title: 'Generation 1' },
@@ -1072,7 +1130,7 @@
                     <div class="font-bold text-white truncate">
                       <span class="text-amber-300">${h.genLabel}</span> ${h.name}
                     </div>
-                    <div class="text-slate-400 mt-0.5">${h.cls}</div>
+                    <div class="text-slate-400 mt-0.5">${h.cls} • ${formatOffenseBadge(h.offenseType)}</div>
                   </div>
                   <span class="shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}">
                     ${excluded ? 'Excluded' : 'Eligible'}
@@ -1178,6 +1236,8 @@
         );
       }
 
+      let combinedPairTeams = 0;
+
       const tbody = document.getElementById('deploymentTableBody');
       const mdLines = [
         '| Team | Role | Cap | Relative (%) & Absolute Troops | Total | Assigned Heroes |',
@@ -1186,7 +1246,14 @@
 
       tbody.innerHTML = teamSpecs
         .map((team, idx) => {
-          const heroesText = heroAssignments[idx].map(formatHeroSlot).join(' • ');
+          const teamHeroes = heroAssignments[idx];
+          const heroesText = teamHeroes.map(formatHeroSlot).join(' • ');
+          const hasCombinedAtkLeth = hasAttackAndLethalityOnTeam(teamHeroes);
+          if (hasCombinedAtkLeth) combinedPairTeams += 1;
+          const pairBadge = hasCombinedAtkLeth
+            ? '<span class="inline-block mt-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">Atk + Leth Combined</span>'
+            : '<span class="inline-block mt-1 rounded-md border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-400">Single / Partial Stat</span>';
+
           const relLabel = buildRelativeLabel(team);
           const absLabel = buildAbsoluteLabel(team);
 
@@ -1199,7 +1266,7 @@
             <div class="text-xs font-semibold tabular-nums mt-0.5 ${missingClass}">${missingLabel}</div>
           `;
 
-          const mdDist = `${relLabel} (${absLabel}); ${missingLabel}`;
+          const mdDist = `${relLabel} (${absLabel}); ${missingLabel}${hasCombinedAtkLeth ? ' [Atk+Leth]' : ''}`;
 
           mdLines.push(
             `| Team ${team.teamNum} | ${team.role} | ${team.cap.toLocaleString()} | ${mdDist} | ${team.total.toLocaleString()} | ${heroesText} |`
@@ -1212,11 +1279,17 @@
               <td class="px-3.5 sm:px-4 py-3.5 font-semibold text-slate-200 tabular-nums whitespace-nowrap">${team.cap.toLocaleString()}</td>
               <td class="px-3.5 sm:px-4 py-3.5">${distCell}</td>
               <td class="px-3.5 sm:px-4 py-3.5 font-bold text-white tabular-nums whitespace-nowrap">${team.total.toLocaleString()}</td>
-              <td class="px-3.5 sm:px-4 py-3.5 text-xs leading-relaxed text-slate-200">${heroesText}</td>
+              <td class="px-3.5 sm:px-4 py-3.5 text-xs leading-relaxed text-slate-200">
+                <div>${heroesText}</div>
+                ${pairBadge}
+              </td>
             </tr>
           `;
         })
         .join('');
+
+      const pairSummaryLabel = `${combinedPairTeams} of ${teamSpecs.length} team(s) have Atk + Leth Combined`;
+      document.getElementById('pairSummary').textContent = pairSummaryLabel;
 
       const totalDeployed = teamSpecs.reduce((sum, t) => sum + t.total, 0);
       document.getElementById('metricDeployed').textContent = totalDeployed.toLocaleString();
@@ -1229,6 +1302,7 @@
 
       mdLines.push(
         '',
+        pairSummaryLabel,
         `Remaining Reserves: ${remInf.toLocaleString()} Infantry, ${remCav.toLocaleString()} Cavalry, ${remArch.toLocaleString()} Archers.`
       );
       const trainLabel = buildTrainLabel(toTrain);
@@ -1286,12 +1360,10 @@
       }
     });
 
-    // Restore cached inputs if available, then render UI
     const cachedState = loadStateFromCache();
     if (cachedState && cachedState.fields) {
       PERSISTED_INPUT_IDS.forEach((id) => {
         const el = document.getElementById(id);
-        // A blank joiner cap saved by an earlier version must not override the default
         if (id === 'joinerCap' && cachedState.fields[id] === '') return;
         if (el && Object.prototype.hasOwnProperty.call(cachedState.fields, id) && cachedState.fields[id] !== undefined) {
           el.value = cachedState.fields[id];
