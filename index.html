@@ -5,16 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kingshot Raging Bear Deployment Calculator</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Base dark slate theme and responsive overflow safety */
-    html {
-      -webkit-text-size-adjust: 100%;
-    }
     body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #090d16;
       color: #f1f5f9;
       overflow-x: hidden;
@@ -22,58 +15,26 @@
     .panel {
       background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(12, 18, 30, 0.98) 100%);
       border: 1px solid rgba(51, 65, 85, 0.65);
-      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
-  <div class="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8 space-y-5 sm:space-y-6">
-    <!-- Top Header -->
-    <header class="panel rounded-2xl p-4 sm:p-6 lg:p-7">
-      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div class="space-y-1.5 min-w-0">
-          <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-amber-300">
-            Kingshot • Raging Bear / Bear Hunt
-          </div>
-          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
-            Raging Bear Deployment Calculator
-          </h1>
-          <p class="max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-400">
-            Configure your unlocked hero generation, excluded heroes, troop reserves, starting rally cap, and exact joiner team cap. Combines heroes freely across generations with a moderate preference for pairing Attack and Lethality heroes on the same team, using Utility heroes only when no offensive/hybrid hero remains in that class.
-          </p>
-        </div>
-        <button
-          type="button"
-          id="resetFormBtn"
-          class="w-full sm:w-auto shrink-0 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-700"
-        >
-          Reset Defaults
-        </button>
+<body class="min-h-screen antialiased">
+  <div class="mx-auto w-full max-w-6xl px-4 py-6 space-y-6">
+    <header class="panel rounded-2xl p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Kingshot • Raging Bear / Bear Hunt</div>
+        <h1 class="text-2xl font-extrabold text-white mt-1">Raging Bear Deployment Calculator</h1>
       </div>
+      <button type="button" id="resetFormBtn" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-700">
+        Reset Defaults
+      </button>
     </header>
 
-    <!-- Single-Page Configuration Form -->
-    <form id="bearForm" class="space-y-5 sm:space-y-6" novalidate>
-      <!-- Section 1: Generation, Exclusions, Teams & Mode -->
-      <section class="panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-5 sm:space-y-6">
-        <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4">
-          <h2 class="text-base sm:text-lg font-bold text-white">1. Hero Generation, Exclusions, Teams &amp; Mode</h2>
-          <span class="text-xs font-semibold text-amber-300">Any Gen Mix • Max 1 Inf • 1 Cav • 1 Arch per Team</span>
-        </div>
-
-        <!-- Unlocked Hero Generations Dropdown -->
-        <div class="space-y-2">
-          <label for="unlockedGen" class="block text-sm font-semibold text-slate-200">
-            Unlocked Hero Generations <span class="text-rose-400">*</span>
-          </label>
-          <p class="text-xs text-slate-400">
-            Selecting a generation dynamically filters both the Excluded Heroes checkboxes and the Unlocked Hero Roster below to show only heroes available up to that generation. Any unlocked generation can be mixed freely on the same team.
-          </p>
-          <select
-            id="unlockedGen"
-            name="unlockedGen"
-            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-          >
+    <form id="bearForm" class="panel rounded-2xl p-6 space-y-5" novalidate>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div>
+          <label for="unlockedGen" class="block text-sm font-semibold text-slate-200 mb-1">Unlocked Generation</label>
+          <select id="unlockedGen" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white">
             <option value="1">Gen 1</option>
             <option value="2">Gen 2</option>
             <option value="3">Gen 3</option>
@@ -84,331 +45,73 @@
           </select>
         </div>
 
-        <!-- Excluded Heroes Checkboxes -->
-        <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-sm font-semibold text-slate-200">
-              Excluded Heroes (Unavailable / Locked / Omitted)
-            </span>
-            <span id="genFilterPill" class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
-              Showing up to [Gen 5]
-            </span>
-          </div>
-          <p class="text-xs text-slate-400">
-            Check any hero you want to exclude. Margot is used as the rally starter on Team 6 (Joiner 5) when available (not excluded). If a designated joiner starter is excluded, its slot stays <code class="text-amber-300">Empty</code> without adding a replacement hero.
-          </p>
-
-          <div
-            id="excludedHeroesContainer"
-            class="space-y-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-5"
-          ></div>
+        <div>
+          <label for="dispatchTeams" class="block text-sm font-semibold text-slate-200 mb-1">Dispatch Teams</label>
+          <input id="dispatchTeams" type="number" min="1" max="12" value="7" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
         </div>
 
-        <!-- Teams & Mode Responsive Grid -->
-        <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
-          <div class="space-y-2">
-            <label for="dispatchTeams" class="block text-sm font-semibold text-slate-200">
-              Number of Simultaneous Dispatch Teams <span class="text-rose-400">*</span>
-            </label>
-            <input
-              id="dispatchTeams"
-              name="dispatchTeams"
-              type="number"
-              min="1"
-              max="12"
-              step="1"
-              value="7"
-              required
-              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-            />
-          </div>
-
-          <div class="space-y-2">
-            <label for="deploymentMode" class="block text-sm font-semibold text-slate-200">
-              Deployment Mode <span class="text-rose-400">*</span>
-            </label>
-            <select
-              id="deploymentMode"
-              name="deploymentMode"
-              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-            >
-              <option value="starter_and_joiners" selected>Rally Starter + Joiners</option>
-              <option value="joiner_only">Joiner-Only</option>
-            </select>
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 2: Available Troops & Capacities -->
-      <section class="panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-5 sm:space-y-6">
-        <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4">
-          <h2 class="text-base sm:text-lg font-bold text-white">2. Available Troops &amp; Troop Capacities</h2>
-          <span class="text-xs font-medium text-slate-400">Exact Joiner Cap Enforced</span>
-        </div>
-
-        <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
-          <div class="space-y-2">
-            <label for="availInfantry" class="block text-sm font-semibold text-slate-200">
-              Available Infantry <span class="text-rose-400">*</span>
-            </label>
-            <input
-              id="availInfantry"
-              name="availInfantry"
-              type="number"
-              min="0"
-              step="1"
-              value="0"
-              required
-              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-            />
-          </div>
-
-          <div class="space-y-2">
-            <label for="availCavalry" class="block text-sm font-semibold text-slate-200">
-              Available Cavalry <span class="text-rose-400">*</span>
-            </label>
-            <input
-              id="availCavalry"
-              name="availCavalry"
-              type="number"
-              min="0"
-              step="1"
-              value="0"
-              required
-              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-            />
-          </div>
-
-          <div class="space-y-2">
-            <label for="availArchers" class="block text-sm font-semibold text-slate-200">
-              Available Archers <span class="text-rose-400">*</span>
-            </label>
-            <input
-              id="availArchers"
-              name="availArchers"
-              type="number"
-              min="0"
-              step="1"
-              value="0"
-              required
-              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-            />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
-          <div id="starterCapField" class="space-y-2">
-            <label for="starterCap" class="block text-sm font-semibold text-slate-200">
-              Max Troop Capacity for the Starting Rally <span class="text-rose-400">*</span>
-            </label>
-            <input
-              id="starterCap"
-              name="starterCap"
-              type="number"
-              min="1"
-              step="1"
-              value="0"
-              required
-              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-            />
-          </div>
-
-          <div class="space-y-2">
-            <label for="joinerCap" class="block text-sm font-semibold text-amber-200">
-              Max Troop Capacity for Each Joiner Team <span class="text-rose-400">*</span>
-            </label>
-            <p class="text-xs text-slate-400">
-              Default 90,000, change it to your own cap.
-            </p>
-            <input
-              id="joinerCap"
-              name="joinerCap"
-              type="number"
-              min="0"
-              step="5000"
-              value="90000"
-              placeholder="Enter exact joiner team capacity, e.g. 90000"
-              required
-              class="w-full rounded-xl border border-amber-500/50 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-            />
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 3: Distribution Choice -->
-      <section class="panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-5">
-        <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4">
-          <h2 class="text-base sm:text-lg font-bold text-white">3. Distribution Choice</h2>
-          <span class="text-xs font-medium text-slate-400">Automatic or Custom Split</span>
-        </div>
-
-        <div class="space-y-2">
-          <label for="distributionChoice" class="block text-sm font-semibold text-slate-200">
-            Distribution Mode <span class="text-rose-400">*</span>
-          </label>
-          <select
-            id="distributionChoice"
-            name="distributionChoice"
-            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-          >
-            <option value="automatic" selected>Automatic (10% Inf / 10% Cav / 80% Arch Rally Starter; 1% Inf / 17% Cav / 82% Arch Joiners + Smooth Archer Drain)</option>
-            <option value="custom">Custom Ratios / Split</option>
+        <div>
+          <label for="deploymentMode" class="block text-sm font-semibold text-slate-200 mb-1">Deployment Mode</label>
+          <select id="deploymentMode" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white">
+            <option value="starter_and_joiners" selected>Rally Starter + Joiners</option>
+            <option value="joiner_only">Joiner-Only</option>
           </select>
         </div>
+      </div>
 
-        <div class="space-y-2">
-          <label for="teamBalance" class="block text-sm font-semibold text-slate-200">
-            Team Balance
-          </label>
-          <p class="text-xs text-slate-400">
-            How joiner teams share troops when there are too few or spare ones. The rally starter is always filled first.
-          </p>
-          <select
-            id="teamBalance"
-            name="teamBalance"
-            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-          >
-            <option value="in_order" selected>Fill teams in order</option>
-            <option value="even">Spread evenly across joiners</option>
-          </select>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div>
+          <label for="availInfantry" class="block text-sm font-semibold text-slate-200 mb-1">Available Infantry</label>
+          <input id="availInfantry" type="number" min="0" value="50000" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
         </div>
-
-        <div id="customRatiosBox" class="hidden space-y-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 sm:p-5">
-          <div id="customStarterGroup" class="space-y-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-amber-300">
-              Rally Starter Relative Distribution (%) — Must Total 100%
-            </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div class="space-y-1.5">
-                <label for="starterInfPct" class="block text-xs font-semibold text-slate-300">Starter Infantry (%)</label>
-                <input id="starterInfPct" name="starterInfPct" type="number" min="0" max="100" step="0.1" value="10" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
-              </div>
-              <div class="space-y-1.5">
-                <label for="starterCavPct" class="block text-xs font-semibold text-slate-300">Starter Cavalry (%)</label>
-                <input id="starterCavPct" name="starterCavPct" type="number" min="0" max="100" step="0.1" value="10" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
-              </div>
-              <div class="space-y-1.5">
-                <label for="starterArchPct" class="block text-xs font-semibold text-slate-300">Starter Archers (%)</label>
-                <input id="starterArchPct" name="starterArchPct" type="number" min="0" max="100" step="0.1" value="80" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-3 pt-3 border-t border-slate-800">
-            <div class="text-xs font-bold uppercase tracking-wider text-sky-300">
-              Standard Joiner Ratios (%) — Must Total 100%
-            </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div class="space-y-1.5">
-                <label for="joinerInfPct" class="block text-xs font-semibold text-slate-300">Joiner Infantry (%)</label>
-                <input id="joinerInfPct" name="joinerInfPct" type="number" min="0" max="100" step="0.1" value="1" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
-              </div>
-              <div class="space-y-1.5">
-                <label for="joinerCavPct" class="block text-xs font-semibold text-slate-300">Joiner Cavalry (%)</label>
-                <input id="joinerCavPct" name="joinerCavPct" type="number" min="0" max="100" step="0.1" value="17" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
-              </div>
-              <div class="space-y-1.5">
-                <label for="joinerArchPct" class="block text-xs font-semibold text-slate-300">Joiner Archers (%)</label>
-                <input id="joinerArchPct" name="joinerArchPct" type="number" min="0" max="100" step="0.1" value="82" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
-              </div>
-            </div>
-          </div>
+        <div>
+          <label for="availCavalry" class="block text-sm font-semibold text-slate-200 mb-1">Available Cavalry</label>
+          <input id="availCavalry" type="number" min="0" value="100000" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
         </div>
+        <div>
+          <label for="availArchers" class="block text-sm font-semibold text-slate-200 mb-1">Available Archers</label>
+          <input id="availArchers" type="number" min="0" value="400000" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+        </div>
+      </div>
 
-        <button
-          type="submit"
-          class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:from-amber-400 hover:to-orange-400"
-        >
-          Calculate Deployment
-        </button>
-      </section>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div id="starterCapField">
+          <label for="starterCap" class="block text-sm font-semibold text-slate-200 mb-1">Starting Rally Cap</label>
+          <input id="starterCap" type="number" min="0" value="100000" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+        </div>
+        <div>
+          <label for="joinerCap" class="block text-sm font-semibold text-amber-200 mb-1">Joiner Team Cap</label>
+          <input id="joinerCap" type="number" min="0" step="5000" value="90000" class="w-full rounded-xl border border-amber-500/50 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-sm font-semibold text-slate-200 mb-2">Excluded Heroes</span>
+        <div id="excludedHeroesContainer" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+
+      <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3 text-sm font-bold text-slate-950 hover:from-amber-400 hover:to-orange-400">
+        Calculate Deployment
+      </button>
     </form>
 
-    <!-- Status / Validation Banner -->
-    <div id="statusBanner" class="hidden rounded-2xl border px-4 sm:px-5 py-4 text-sm leading-relaxed"></div>
+    <div id="statusBanner" class="hidden rounded-2xl border px-4 py-3 text-sm"></div>
 
-    <!-- Deployment Output Section -->
-    <section id="outputSection" class="hidden space-y-5 sm:space-y-6">
-      <!-- Remaining Reserves & Summary Cards -->
-      <div class="grid grid-cols-1 gap-3.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="panel rounded-2xl p-4 sm:p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Deployed</div>
-          <div id="metricDeployed" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-white tabular-nums">0</div>
-          <div id="metricDeployedSub" class="mt-1 text-xs text-slate-400">Across 7 teams</div>
-        </div>
-        <div class="panel rounded-2xl p-4 sm:p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Remaining Infantry</div>
-          <div id="metricRemInf" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-emerald-300 tabular-nums">0</div>
-          <div class="mt-1 text-xs text-slate-400">Barracks reserve</div>
-        </div>
-        <div class="panel rounded-2xl p-4 sm:p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Remaining Cavalry</div>
-          <div id="metricRemCav" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-sky-300 tabular-nums">0</div>
-          <div class="mt-1 text-xs text-slate-400">Barracks reserve</div>
-        </div>
-        <div class="panel rounded-2xl p-4 sm:p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Remaining Archers</div>
-          <div id="metricRemArch" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-amber-300 tabular-nums">0</div>
-          <div id="metricArcherDrainStatus" class="mt-1 text-xs text-slate-400">Drain status</div>
-        </div>
-      </div>
-
-      <!-- Results Table -->
-      <div class="panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-4">
-        <div class="flex flex-col gap-3 border-b border-slate-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div class="min-w-0">
-            <h2 class="text-base sm:text-lg font-bold text-white">Team Troop Distribution &amp; Assigned Heroes</h2>
-            <p class="text-xs text-slate-400">
-              Heroes from any unlocked generation can be combined on the same team (max 1 Infantry, 1 Cavalry, and 1 Archer per team), with a moderate preference for pairing an Attack hero and a Lethality hero on the same team.
-            </p>
-          </div>
-          <button
-            type="button"
-            id="copySummaryBtn"
-            class="w-full sm:w-auto shrink-0 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-amber-500/50 hover:text-amber-300"
-          >
-            Copy Plan Summary
-          </button>
-        </div>
-        <div id="copyFeedback" class="hidden text-xs font-medium text-emerald-400"></div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-3 space-y-1">
-          <div id="pairSummary" class="text-sm font-semibold text-emerald-300 tabular-nums"></div>
-          <div id="trainSummary" class="text-sm font-semibold text-slate-100 tabular-nums"></div>
-          <div id="trainNote" class="text-xs text-slate-400">Team lines can add up to more than this, because substitutes used by one team leave fewer troops for later teams.</div>
-        </div>
-
-        <div class="overflow-x-auto rounded-xl border border-slate-800 -mx-1 sm:mx-0">
-          <table class="w-full min-w-[780px] border-collapse text-left text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slate-800 bg-slate-900/95 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300">
-                <th class="px-3.5 sm:px-4 py-3">Team</th>
-                <th class="px-3.5 sm:px-4 py-3">Role</th>
-                <th class="px-3.5 sm:px-4 py-3">Cap</th>
-                <th class="px-3.5 sm:px-4 py-3">Relative (%) &amp; Absolute Troops</th>
-                <th class="px-3.5 sm:px-4 py-3">Total Troops</th>
-                <th class="px-3.5 sm:px-4 py-3">Assigned Heroes &amp; Bonuses (Any Gen Mix • Moderate Atk + Leth)</th>
-              </tr>
-            </thead>
-            <tbody id="deploymentTableBody" class="divide-y divide-slate-800/80 bg-slate-950/50"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Unlocked Hero Roster by Generation Level -->
-      <div class="panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-4">
-        <div class="flex flex-col gap-2 border-b border-slate-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Unlocked Hero Roster by Generation Level</h2>
-            <p id="rosterSubtitle" class="text-xs text-slate-400">
-              Heroes available up to [Gen 5], labeled with generation level, troop class, and offense focus.
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2 text-xs">
-            <span class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">Eligible</span>
-            <span class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 font-semibold text-rose-300">Excluded</span>
-          </div>
-        </div>
-        <div id="rosterByGenContainer" class="space-y-4"></div>
+    <section id="outputSection" class="hidden panel rounded-2xl p-6 space-y-4">
+      <div id="summaryText" class="text-sm font-semibold text-emerald-300 tabular-nums"></div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[720px] border-collapse text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-300 uppercase text-xs">
+              <th class="py-2.5 px-3">Team</th>
+              <th class="py-2.5 px-3">Role</th>
+              <th class="py-2.5 px-3">Troops (Inf / Cav / Arch)</th>
+              <th class="py-2.5 px-3">Total</th>
+              <th class="py-2.5 px-3">Assigned Heroes &amp; Bonuses</th>
+            </tr>
+          </thead>
+          <tbody id="deploymentTableBody" class="divide-y divide-slate-800/80"></tbody>
+        </table>
       </div>
     </section>
   </div>
@@ -416,14 +119,179 @@
   <script>
     const STORAGE_KEY = 'kingshot_raging_bear_calculator_state_v1';
 
-    /**
-     * Kingshot hero catalog with generation order (1..7 = Gen 1..7, 8 = Epic, 9 = Rare),
-     * display generation tag, canonical name, troop class, rally starter priority,
-     * offenseType ('lethality' | 'attack' | 'hybrid' | 'utility'), bonusSummary,
-     * and skillPctLabel (confirmed Lv 5 skill % where verified, or bonus focus where exact % is unconfirmed).
-     */
     const HERO_CATALOG = [
-      // Gen 1
-      { name: 'Amadeus', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 95, offenseType: 'lethality', bonusSummary: 'Squad Lethality + Rally Bonus', skillPctLabel: '+25% Lethality (Lv5)' },
-      { name: 'Helga', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 70, offenseType: 'attack', bonusSummary: 'Squad Attack + Passive Bonus', skillPctLabel: 'Dmg Taken Reduction' },
-      { name: 'Jabel', cls: 'Cavalry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 65, offenseType: 'attack', bonusSummary: 'Squad Attack Bonus', skillPctLabel: 'Dmg Taken Reduction'
+      { name: 'Amadeus', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', priority: 95, offenseType: 'lethality', skillPctLabel: '+25% Lethality (Lv5)' },
+      { name: 'Helga', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', priority: 70, offenseType: 'attack', skillPctLabel: 'Dmg Taken Reduction' },
+      { name: 'Jabel', cls: 'Cavalry', genOrder: 1, genLabel: '[Gen 1]', priority: 65, offenseType: 'attack', skillPctLabel: 'Dmg Taken Reduction' },
+      { name: 'Saul', cls: 'Archer', genOrder: 1, genLabel: '[Gen 1]', priority: 50, offenseType: 'utility', skillPctLabel: 'Utility / Support' },
+      { name: 'Zoe', cls: 'Infantry', genOrder: 2, genLabel: '[Gen 2]', priority: 85, offenseType: 'lethality', skillPctLabel: '24% Chance (Lv5)' },
+      { name: 'Hilde', cls: 'Cavalry', genOrder: 2, genLabel: '[Gen 2]', priority: 72, offenseType: 'hybrid', skillPctLabel: '+15% Attack (Lv5)' },
+      { name: 'Marlin', cls: 'Archer', genOrder: 2, genLabel: '[Gen 2]', priority: 68, offenseType: 'attack', skillPctLabel: '20% Chance (Lv5)' },
+      { name: 'Eric', cls: 'Infantry', genOrder: 3, genLabel: '[Gen 3]', priority: 88, offenseType: 'utility', skillPctLabel: 'Enemy Atk Reduction' },
+      { name: 'Petra', cls: 'Cavalry', genOrder: 3, genLabel: '[Gen 3]', priority: 96, offenseType: 'attack', skillPctLabel: 'Enemy Dmg Taken' },
+      { name: 'Jaeger', cls: 'Archer', genOrder: 3, genLabel: '[Gen 3]', priority: 62, offenseType: 'lethality', skillPctLabel: 'Lethality / Skill' },
+      { name: 'Alcar', cls: 'Infantry', genOrder: 4, genLabel: '[Gen 4]', priority: 92, offenseType: 'lethality', skillPctLabel: 'Dmg Taken Reduction' },
+      { name: 'Margot', cls: 'Cavalry', genOrder: 4, genLabel: '[Gen 4]', priority: 84, offenseType: 'attack', skillPctLabel: '+25% Attack (Lv5)' },
+      { name: 'Rosa', cls: 'Archer', genOrder: 4, genLabel: '[Gen 4]', priority: 94, offenseType: 'attack', skillPctLabel: 'All-Squad Dmg Up' },
+      { name: 'Long Fei', cls: 'Infantry', genOrder: 5, genLabel: '[Gen 5]', priority: 93, offenseType: 'lethality', skillPctLabel: 'Lethality / Skill' },
+      { name: 'Thrud', cls: 'Cavalry', genOrder: 5, genLabel: '[Gen 5]', priority: 91, offenseType: 'hybrid', skillPctLabel: 'Dmg Taken Reduction' },
+      { name: 'Vivian', cls: 'Archer', genOrder: 5, genLabel: '[Gen 5]', priority: 99, offenseType: 'attack', skillPctLabel: '+25% Attack (Lv5)' },
+      { name: 'Triton', cls: 'Infantry', genOrder: 6, genLabel: '[Gen 6]', priority: 97, offenseType: 'utility', skillPctLabel: 'Utility / Support' },
+      { name: 'Sophia', cls: 'Cavalry', genOrder: 6, genLabel: '[Gen 6]', priority: 95, offenseType: 'lethality', skillPctLabel: 'Lethality / Skill' },
+      { name: 'Yang', cls: 'Archer', genOrder: 6, genLabel: '[Gen 6]', priority: 98, offenseType: 'attack', skillPctLabel: 'Attack / Skill' },
+      { name: 'Charles', cls: 'Infantry', genOrder: 7, genLabel: '[Gen 7]', priority: 99, offenseType: 'lethality', skillPctLabel: 'Lethality / Skill' },
+      { name: 'Ava', cls: 'Cavalry', genOrder: 7, genLabel: '[Gen 7]', priority: 98, offenseType: 'attack', skillPctLabel: 'Attack / Skill' },
+      { name: 'Wee & Woo', cls: 'Archer', genOrder: 7, genLabel: '[Gen 7]', priority: 100, offenseType: 'hybrid', skillPctLabel: 'Dual Offense / Skill' },
+      { name: 'Chenko', cls: 'Infantry', genOrder: 8, genLabel: '[Epic]', priority: 58, offenseType: 'lethality', skillPctLabel: '+25% Lethality (Lv5)' },
+      { name: 'Yeonwoo', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', priority: 56, offenseType: 'lethality', skillPctLabel: '+25% Lethality (Lv5)' },
+      { name: 'Amane', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', priority: 55, offenseType: 'attack', skillPctLabel: '+25% Attack (Lv5)' },
+      { name: 'Fahd', cls: 'Cavalry', genOrder: 8, genLabel: '[Epic]', priority: 48, offenseType: 'attack', skillPctLabel: '25% Skill (Lv5)' },
+      { name: 'Gordon', cls: 'Cavalry', genOrder: 8, genLabel: '[Epic]', priority: 46, offenseType: 'utility', skillPctLabel: '+25% Squad Health' },
+      { name: 'Diana', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', priority: 44, offenseType: 'utility', skillPctLabel: 'March / Utility' },
+      { name: 'Howard', cls: 'Infantry', genOrder: 8, genLabel: '[Epic]', priority: 45, offenseType: 'utility', skillPctLabel: 'Utility / Support' },
+      { name: 'Quinn', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', priority: 42, offenseType: 'lethality', skillPctLabel: 'Lethality / Skill' },
+      { name: 'Seth', cls: 'Infantry', genOrder: 9, genLabel: '[Rare]', priority: 30, offenseType: 'utility', skillPctLabel: 'Basic Utility' },
+      { name: 'Forrest', cls: 'Cavalry', genOrder: 9, genLabel: '[Rare]', priority: 28, offenseType: 'utility', skillPctLabel: 'Basic Utility' },
+      { name: 'Olive', cls: 'Archer', genOrder: 9, genLabel: '[Rare]', priority: 26, offenseType: 'utility', skillPctLabel: 'Basic Utility' },
+      { name: 'Edwin', cls: 'Infantry', genOrder: 9, genLabel: '[Rare]', priority: 25, offenseType: 'utility', skillPctLabel: 'Basic Utility' }
+    ];
+
+    const JOINER_STARTER_MAP = { 1: 'Chenko', 2: 'Amadeus', 3: 'Yeonwoo', 4: 'Amane', 5: 'Margot', 6: 'Hilde' };
+    const norm = (s) => String(s || '').trim().toLowerCase();
+
+    function getExcludedSet() {
+      return new Set(Array.from(document.querySelectorAll('input[name="excludedHero"]:checked')).map((el) => norm(el.value)));
+    }
+
+    function renderExcluded(presetSet = null) {
+      const maxGen = parseInt(document.getElementById('unlockedGen').value, 10) || 5;
+      const checked = presetSet || getExcludedSet();
+      const list = HERO_CATALOG.filter((h) => (h.genOrder <= 7 ? h.genOrder <= maxGen : true));
+      document.getElementById('excludedHeroesContainer').innerHTML = list.map((h) => `
+        <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 text-xs text-slate-200 cursor-pointer">
+          <input type="checkbox" name="excludedHero" value="${h.name}" ${checked.has(norm(h.name)) ? 'checked' : ''} />
+          <span class="font-semibold text-white">${h.name}</span>
+          <span class="text-amber-300">${h.genLabel}</span>
+          <span class="text-slate-400 ml-auto">${h.cls}</span>
+        </label>
+      `).join('');
+    }
+
+    function saveState() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          unlockedGen: document.getElementById('unlockedGen').value,
+          dispatchTeams: document.getElementById('dispatchTeams').value,
+          deploymentMode: document.getElementById('deploymentMode').value,
+          availInfantry: document.getElementById('availInfantry').value,
+          availCavalry: document.getElementById('availCavalry').value,
+          availArchers: document.getElementById('availArchers').value,
+          starterCap: document.getElementById('starterCap').value,
+          joinerCap: document.getElementById('joinerCap').value,
+          excluded: Array.from(getExcludedSet())
+        }));
+      } catch (_e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        ['unlockedGen', 'dispatchTeams', 'deploymentMode', 'availInfantry', 'availCavalry', 'availArchers', 'starterCap', 'joinerCap'].forEach((id) => {
+          if (d && d[id] !== undefined && d[id] !== '') document.getElementById(id).value = d[id];
+        });
+        renderExcluded(new Set((d && d.excluded) || []));
+      } catch (_e) {
+        renderExcluded(new Set());
+      }
+    }
+
+    function showError(msg) {
+      const b = document.getElementById('statusBanner');
+      b.className = 'rounded-2xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-sm text-rose-200';
+      b.textContent = msg;
+    }
+
+    function assignHeroes(teams, maxGen, excluded) {
+      const pool = HERO_CATALOG.filter((h) => (h.genOrder <= 7 ? h.genOrder <= maxGen : true) && !excluded.has(norm(h.name)))
+        .sort((a, b) => b.priority - a.priority || a.genOrder - b.genOrder);
+      const used = new Set();
+      const reserved = new Set(Object.values(JOINER_STARTER_MAP).map(norm));
+      let jIdx = 0;
+
+      return teams.map((t) => {
+        const classes = new Set();
+        const slots = [];
+        if (!t.isStarter) {
+          jIdx += 1;
+          const desig = t.teamNum === 6 ? 'Margot' : JOINER_STARTER_MAP[jIdx];
+          const hero = desig && pool.find((h) => norm(h.name) === norm(desig) && !used.has(norm(h.name)));
+          if (hero) {
+            used.add(norm(hero.name));
+            classes.add(hero.cls);
+            slots.push(hero);
+          } else if (desig) {
+            slots.push(null);
+          }
+        }
+        ['Infantry', 'Cavalry', 'Archer'].forEach((cls) => {
+          if (classes.has(cls)) return;
+          const cands = pool.filter((h) => h.cls === cls && !used.has(norm(h.name)) && (!t.isStarter ? !reserved.has(norm(h.name)) : true));
+          const list = cands.length ? cands : pool.filter((h) => h.cls === cls && !used.has(norm(h.name)));
+          const off = list.filter((h) => h.offenseType !== 'utility');
+          const pick = (off.length ? off : list)[0] || null;
+          if (pick) {
+            used.add(norm(pick.name));
+            classes.add(cls);
+          }
+          slots.push(pick);
+        });
+        return slots;
+      });
+    }
+
+    document.getElementById('bearForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('statusBanner').className = 'hidden';
+
+      const maxGen = parseInt(document.getElementById('unlockedGen').value, 10) || 5;
+      const teamCount = parseInt(document.getElementById('dispatchTeams').value, 10) || 7;
+      const hasStarter = document.getElementById('deploymentMode').value === 'starter_and_joiners';
+      let remInf = Math.max(0, parseInt(document.getElementById('availInfantry').value, 10) || 0);
+      let remCav = Math.max(0, parseInt(document.getElementById('availCavalry').value, 10) || 0);
+      let remArch = Math.max(0, parseInt(document.getElementById('availArchers').value, 10) || 0);
+      const starterCap = Math.max(0, parseInt(document.getElementById('starterCap').value, 10) || 0);
+      const joinerCap = Math.max(0, parseInt(document.getElementById('joinerCap').value, 10) || 0);
+
+      saveState();
+
+      const teams = [];
+      if (hasStarter && starterCap > 0) {
+        const inf = Math.min(remInf, Math.round(starterCap * 0.1));
+        const cav = Math.min(remCav, Math.round(starterCap * 0.1));
+        const arch = Math.min(remArch, Math.max(0, starterCap - inf - cav));
+        remInf -= inf; remCav -= cav; remArch -= arch;
+        teams.push({ teamNum: 1, role: 'Rally Starter', isStarter: true, inf, cav, arch, total: inf + cav + arch });
+      }
+      const joiners = hasStarter ? Math.max(0, teamCount - 1) : teamCount;
+      const startNum = teams.length + 1;
+      for (let j = 1; j <= joiners; j += 1) {
+        const inf = Math.min(remInf, Math.round(joinerCap * 0.01));
+        remInf -= inf;
+        const arch = Math.min(remArch, Math.round(joinerCap * 0.82));
+        remArch -= arch;
+        const cav = Math.min(remCav, Math.max(0, joinerCap - inf - arch));
+        remCav -= cav;
+        teams.push({ teamNum: startNum + j - 1, role: `Joiner ${j}`, isStarter: false, inf, cav, arch, total: inf + cav + arch });
+      }
+
+      const assigned = assignHeroes(teams, maxGen, getExcludedSet());
+      document.getElementById('deploymentTableBody').innerHTML = teams.map((t, idx) => {
+        const heroes = assigned[idx].map((h) => h ? `${h.name} [${h.skillPctLabel}] (${h.genLabel}${h.cls})` : 'Empty (0%)').join(' • ');
+        return `
+          <tr>
+            <td class="py-3 px-3 font-bold text-white">Team ${t.teamNum}</td>
+            <td class="py-3 px-3 text-slate-300">${t.role}</td>
+            <td class="py-3 px-3 tabular-nums">${t.inf.toLocaleString()} / ${t.cav.toLocaleString()} /${t.arch.toLocaleString()}</td>
+            <td class="py-3 px-
