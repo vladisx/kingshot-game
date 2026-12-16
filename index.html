@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Kingshot Raging Bear Deployment Calculator</title>
+  <title>Kingshot Raging Bear Deployment Calculator (Debug)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -90,7 +90,7 @@
         <div id="excludedHeroesContainer" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"></div>
       </div>
 
-      <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3 text-sm font-bold text-slate-950 hover:from-amber-400 hover:to-orange-400">
+      <button type="submit" id="calcBtn" class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3 text-sm font-bold text-slate-950 hover:from-amber-400 hover:to-orange-400">
         Calculate Deployment
       </button>
     </form>
@@ -117,6 +117,23 @@
   </div>
 
   <script>
+    const logInfo = (msg, data) => {
+      if (data !== undefined) console.log(`[BearCalc] ${msg}`, data);
+      else console.log(`[BearCalc] ${msg}`);
+    };
+    const logErr = (msg, err) => {
+      console.error(`[BearCalc ERROR] ${msg}`, err || '');
+    };
+
+    window.addEventListener('error', (ev) => {
+      logErr(`Uncaught window error at ${ev.filename || 'inline'}:${ev.lineno || '?'}:${ev.colno || '?'}`, ev.message || ev.error);
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      logErr('Unhandled promise rejection', ev.reason);
+    });
+
+    logInfo('Script start', { href: window.location.href, protocol: window.location.protocol });
+
     const STORAGE_KEY = 'kingshot_raging_bear_calculator_state_v1';
 
     const HERO_CATALOG = [
@@ -160,13 +177,16 @@
     const norm = (s) => String(s || '').trim().toLowerCase();
 
     function getExcludedSet() {
-      return new Set(Array.from(document.querySelectorAll('input[name="excludedHero"]:checked')).map((el) => norm(el.value)));
+      const checked = Array.from(document.querySelectorAll('input[name="excludedHero"]:checked')).map((el) => norm(el.value));
+      logInfo('getExcludedSet()', checked);
+      return new Set(checked);
     }
 
     function renderExcluded(presetSet = null) {
       const maxGen = parseInt(document.getElementById('unlockedGen').value, 10) || 5;
       const checked = presetSet || getExcludedSet();
       const list = HERO_CATALOG.filter((h) => (h.genOrder <= 7 ? h.genOrder <= maxGen : true));
+      logInfo('renderExcluded()', { maxGen, count: list.length });
       document.getElementById('excludedHeroesContainer').innerHTML = list.map((h) => `
         <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 text-xs text-slate-200 cursor-pointer">
           <input type="checkbox" name="excludedHero" value="${h.name}" ${checked.has(norm(h.name)) ? 'checked' : ''} />
@@ -177,40 +197,32 @@
       `).join('');
     }
 
-    function saveState() {
+    function saveState(payload) {
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          unlockedGen: document.getElementById('unlockedGen').value,
-          dispatchTeams: document.getElementById('dispatchTeams').value,
-          deploymentMode: document.getElementById('deploymentMode').value,
-          availInfantry: document.getElementById('availInfantry').value,
-          availCavalry: document.getElementById('availCavalry').value,
-          availArchers: document.getElementById('availArchers').value,
-          starterCap: document.getElementById('starterCap').value,
-          joinerCap: document.getElementById('joinerCap').value,
-          excluded: Array.from(getExcludedSet())
-        }));
-      } catch (_e) {}
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        logInfo('saveState() succeeded', STORAGE_KEY);
+      } catch (err) {
+        logErr('saveState() failed (localStorage blocked or full)', err);
+      }
     }
 
     function loadState() {
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
+        logInfo('loadState() raw value', raw);
         if (!raw) return;
         const d = JSON.parse(raw);
         ['unlockedGen', 'dispatchTeams', 'deploymentMode', 'availInfantry', 'availCavalry', 'availArchers', 'starterCap', 'joinerCap'].forEach((id) => {
-          if (d && d[id] !== undefined && d[id] !== '') document.getElementById(id).value = d[id];
+          const el = document.getElementById(id);
+          if (el && d && d[id] !== undefined && d[id] !== '') {
+            el.value = d[id];
+          }
         });
         renderExcluded(new Set((d && d.excluded) || []));
-      } catch (_e) {
+      } catch (err) {
+        logErr('loadState() failed', err);
         renderExcluded(new Set());
       }
-    }
-
-    function showError(msg) {
-      const b = document.getElementById('statusBanner');
-      b.className = 'rounded-2xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-sm text-rose-200';
-      b.textContent = msg;
     }
 
     function assignHeroes(teams, maxGen, excluded) {
@@ -220,7 +232,7 @@
       const reserved = new Set(Object.values(JOINER_STARTER_MAP).map(norm));
       let jIdx = 0;
 
-      return teams.map((t) => {
+      const result = teams.map((t) => {
         const classes = new Set();
         const slots = [];
         if (!t.isStarter) {
@@ -249,49 +261,108 @@
         });
         return slots;
       });
+      logInfo('assignHeroes() complete', { teamsCount: result.length });
+      return result;
     }
 
-    document.getElementById('bearForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      document.getElementById('statusBanner').className = 'hidden';
+    const form = document.getElementById('bearForm');
+    if (!form) {
+      logErr('#bearForm element not found');
+    } else {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        logInfo('Submit event triggered');
+        try {
+          document.getElementById('statusBanner').className = 'hidden';
 
-      const maxGen = parseInt(document.getElementById('unlockedGen').value, 10) || 5;
-      const teamCount = parseInt(document.getElementById('dispatchTeams').value, 10) || 7;
-      const hasStarter = document.getElementById('deploymentMode').value === 'starter_and_joiners';
-      let remInf = Math.max(0, parseInt(document.getElementById('availInfantry').value, 10) || 0);
-      let remCav = Math.max(0, parseInt(document.getElementById('availCavalry').value, 10) || 0);
-      let remArch = Math.max(0, parseInt(document.getElementById('availArchers').value, 10) || 0);
-      const starterCap = Math.max(0, parseInt(document.getElementById('starterCap').value, 10) || 0);
-      const joinerCap = Math.max(0, parseInt(document.getElementById('joinerCap').value, 10) || 0);
+          const inputs = {
+            unlockedGen: parseInt(document.getElementById('unlockedGen').value, 10) || 5,
+            dispatchTeams: parseInt(document.getElementById('dispatchTeams').value, 10) || 7,
+            deploymentMode: document.getElementById('deploymentMode').value,
+            availInfantry: Math.max(0, parseInt(document.getElementById('availInfantry').value, 10) || 0),
+            availCavalry: Math.max(0, parseInt(document.getElementById('availCavalry').value, 10) || 0),
+            availArchers: Math.max(0, parseInt(document.getElementById('availArchers').value, 10) || 0),
+            starterCap: Math.max(0, parseInt(document.getElementById('starterCap').value, 10) || 0),
+            joinerCap: Math.max(0, parseInt(document.getElementById('joinerCap').value, 10) || 0),
+          };
+          logInfo('Parsed form inputs', inputs);
 
-      saveState();
+          const excluded = getExcludedSet();
+          saveState({ ...inputs, excluded: Array.from(excluded) });
 
-      const teams = [];
-      if (hasStarter && starterCap > 0) {
-        const inf = Math.min(remInf, Math.round(starterCap * 0.1));
-        const cav = Math.min(remCav, Math.round(starterCap * 0.1));
-        const arch = Math.min(remArch, Math.max(0, starterCap - inf - cav));
-        remInf -= inf; remCav -= cav; remArch -= arch;
-        teams.push({ teamNum: 1, role: 'Rally Starter', isStarter: true, inf, cav, arch, total: inf + cav + arch });
-      }
-      const joiners = hasStarter ? Math.max(0, teamCount - 1) : teamCount;
-      const startNum = teams.length + 1;
-      for (let j = 1; j <= joiners; j += 1) {
-        const inf = Math.min(remInf, Math.round(joinerCap * 0.01));
-        remInf -= inf;
-        const arch = Math.min(remArch, Math.round(joinerCap * 0.82));
-        remArch -= arch;
-        const cav = Math.min(remCav, Math.max(0, joinerCap - inf - arch));
-        remCav -= cav;
-        teams.push({ teamNum: startNum + j - 1, role: `Joiner ${j}`, isStarter: false, inf, cav, arch, total: inf + cav + arch });
-      }
+          let remInf = inputs.availInfantry;
+          let remCav = inputs.availCavalry;
+          let remArch = inputs.availArchers;
+          const hasStarter = inputs.deploymentMode === 'starter_and_joiners';
 
-      const assigned = assignHeroes(teams, maxGen, getExcludedSet());
-      document.getElementById('deploymentTableBody').innerHTML = teams.map((t, idx) => {
-        const heroes = assigned[idx].map((h) => h ? `${h.name} [${h.skillPctLabel}] (${h.genLabel}${h.cls})` : 'Empty (0%)').join(' • ');
-        return `
-          <tr>
-            <td class="py-3 px-3 font-bold text-white">Team ${t.teamNum}</td>
-            <td class="py-3 px-3 text-slate-300">${t.role}</td>
-            <td class="py-3 px-3 tabular-nums">${t.inf.toLocaleString()} / ${t.cav.toLocaleString()} /${t.arch.toLocaleString()}</td>
-            <td class="py-3 px-
+          const teams = [];
+          if (hasStarter && inputs.starterCap > 0) {
+            const inf = Math.min(remInf, Math.round(inputs.starterCap * 0.1));
+            const cav = Math.min(remCav, Math.round(inputs.starterCap * 0.1));
+            const arch = Math.min(remArch, Math.max(0, inputs.starterCap - inf - cav));
+            remInf -= inf; remCav -= cav; remArch -= arch;
+            teams.push({ teamNum: 1, role: 'Rally Starter', isStarter: true, inf, cav, arch, total: inf + cav + arch });
+          }
+
+          const joiners = hasStarter ? Math.max(0, inputs.dispatchTeams - 1) : inputs.dispatchTeams;
+          const startNum = teams.length + 1;
+          for (let j = 1; j <= joiners; j += 1) {
+            const inf = Math.min(remInf, Math.round(inputs.joinerCap * 0.01));
+            remInf -= inf;
+            const arch = Math.min(remArch, Math.round(inputs.joinerCap * 0.82));
+            remArch -= arch;
+            const cav = Math.min(remCav, Math.max(0, inputs.joinerCap - inf - arch));
+            remCav -= cav;
+            teams.push({ teamNum: startNum + j - 1, role: `Joiner ${j}`, isStarter: false, inf, cav, arch, total: inf + cav + arch });
+          }
+          logInfo('Computed team allocations', { teams, remInf, remCav, remArch });
+
+          const assigned = assignHeroes(teams, inputs.unlockedGen, excluded);
+          document.getElementById('deploymentTableBody').innerHTML = teams.map((t, idx) => {
+            const heroes = assigned[idx].map((h) => h ? `${h.name} [${h.skillPctLabel}] (${h.genLabel} ${h.cls})` : 'Empty (0%)').join(' • ');
+            return `
+              <tr>
+                <td class="py-3 px-3 font-bold text-white">Team ${t.teamNum}</td>
+                <td class="py-3 px-3 text-slate-300">${t.role}</td>
+                <td class="py-3 px-3 tabular-nums">${t.inf.toLocaleString()} / ${t.cav.toLocaleString()} / ${t.arch.toLocaleString()}</td>
+                <td class="py-3 px-3 font-bold text-white tabular-nums">${t.total.toLocaleString()}</td>
+                <td class="py-3 px-3 text-xs text-slate-200">${heroes}</td>
+              </tr>
+            `;
+          }).join('');
+
+          const deployed = teams.reduce((s, t) => s + t.total, 0);
+          document.getElementById('summaryText').textContent =
+            `Deployed ${deployed.toLocaleString()} across ${teams.length} team(s) • Remaining: ${remInf.toLocaleString()} Inf, ${remCav.toLocaleString()} Cav, ${remArch.toLocaleString()} Arch`;
+          document.getElementById('outputSection').classList.remove('hidden');
+          logInfo('DOM output rendered successfully');
+        } catch (err) {
+          logErr('Error inside submit handler', err);
+        }
+      });
+    }
+
+    document.getElementById('unlockedGen').addEventListener('change', () => {
+      logInfo('unlockedGen changed');
+      renderExcluded();
+    });
+    document.getElementById('deploymentMode').addEventListener('change', (e) => {
+      logInfo('deploymentMode changed', e.target.value);
+      document.getElementById('starterCapField').classList.toggle('hidden', e.target.value !== 'starter_and_joiners');
+    });
+    document.getElementById('resetFormBtn').addEventListener('click', () => {
+      logInfo('Reset button clicked');
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) { logErr('Reset localStorage error', err); }
+      document.getElementById('bearForm').reset();
+      renderExcluded(new Set());
+      document.getElementById('starterCapField').classList.remove('hidden');
+      document.getElementById('outputSection').classList.add('hidden');
+    });
+
+    logInfo('DOM ready, initializing');
+    loadState();
+    if (!document.getElementById('excludedHeroesContainer').innerHTML) renderExcluded(new Set());
+    document.getElementById('starterCapField').classList.toggle('hidden', document.getElementById('deploymentMode').value !== 'starter_and_joiners');
+  </script>
+</body>
+</html>
