@@ -237,14 +237,12 @@
         const slots = [];
         if (!t.isStarter) {
           jIdx += 1;
-          const desig = t.teamNum === 6 ? 'Margot' : JOINER_STARTER_MAP[jIdx];
+          const desig = JOINER_STARTER_MAP[jIdx];
           const hero = desig && pool.find((h) => norm(h.name) === norm(desig) && !used.has(norm(h.name)));
           if (hero) {
             used.add(norm(hero.name));
             classes.add(hero.cls);
             slots.push(hero);
-          } else if (desig) {
-            slots.push(null);
           }
         }
         ['Infantry', 'Cavalry', 'Archer'].forEach((cls) => {
