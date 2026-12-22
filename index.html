@@ -604,7 +604,8 @@
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return null;
         return {
-          fields: parsed.fields && typeof parsed.fields === 'object' ? parsed.fields : {},
+          // Older versions saved the fields at the top level
+          fields: parsed.fields && typeof parsed.fields === 'object' ? parsed.fields : parsed,
           excluded: Array.isArray(parsed.excluded) ? parsed.excluded.map(normalizeName) : [],
         };
       } catch (_err) {
