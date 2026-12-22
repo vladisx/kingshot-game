@@ -278,9 +278,14 @@
           <div class="space-y-3 pt-3">
             <p class="text-xs text-slate-400">Enter each troop type's tier and the Attack and Lethality bonuses shown in the game. The result is an estimate from a community damage model, not official game data. It ignores how many troops you have.</p>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <label class="block text-xs font-semibold text-slate-300">Infantry tier
-                <select id="advInfTier" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums"><option value="6" selected>T6</option><option value="9">T9</option><option value="10">T10</option><option value="10.1">T10 TG1</option><option value="10.2">T10 TG2</option><option value="10.3">T10 TG3</option><option value="10.4">T10 TG4</option><option value="10.5">T10 TG5</option><option value="11">T11</option></select>
-              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block text-xs font-semibold text-slate-300">Infantry tier
+                  <select id="advInfTier" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums"><option value="1">T1</option><option value="2">T2</option><option value="3">T3</option><option value="4">T4</option><option value="5">T5</option><option value="6" selected>T6</option><option value="7">T7</option><option value="8">T8</option><option value="9">T9</option><option value="10">T10</option><option value="11">T11</option></select>
+                </label>
+                <label class="block text-xs font-semibold text-slate-300">True Gold
+                  <select id="advInfTg" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums"><option value="0">None</option><option value="1">TG1</option><option value="2">TG2</option><option value="3">TG3</option><option value="4">TG4</option><option value="5">TG5</option></select>
+                </label>
+              </div>
               <label class="block text-xs font-semibold text-slate-300">Infantry Attack bonus (%)
                 <input id="advInfAtk" type="number" min="0" step="0.1" value="0" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
               </label>
@@ -289,9 +294,14 @@
               </label>
             </div>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <label class="block text-xs font-semibold text-slate-300">Cavalry tier
-                <select id="advCavTier" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums"><option value="6" selected>T6</option><option value="9">T9</option><option value="10">T10</option><option value="10.1">T10 TG1</option><option value="10.2">T10 TG2</option><option value="10.3">T10 TG3</option><option value="10.4">T10 TG4</option><option value="10.5">T10 TG5</option><option value="11">T11</option></select>
-              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block text-xs font-semibold text-slate-300">Cavalry tier
+                  <select id="advCavTier" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums"><option value="1">T1</option><option value="2">T2</option><option value="3">T3</option><option value="4">T4</option><option value="5">T5</option><option value="6" selected>T6</option><option value="7">T7</option><option value="8">T8</option><option value="9">T9</option><option value="10">T10</option><option value="11">T11</option></select>
+                </label>
+                <label class="block text-xs font-semibold text-slate-300">True Gold
+                  <select id="advCavTg" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums"><option value="0">None</option><option value="1">TG1</option><option value="2">TG2</option><option value="3">TG3</option><option value="4">TG4</option><option value="5">TG5</option></select>
+                </label>
+              </div>
               <label class="block text-xs font-semibold text-slate-300">Cavalry Attack bonus (%)
                 <input id="advCavAtk" type="number" min="0" step="0.1" value="0" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
               </label>
@@ -300,9 +310,14 @@
               </label>
             </div>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <label class="block text-xs font-semibold text-slate-300">Archer tier
-                <select id="advArchTier" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums"><option value="6" selected>T6</option><option value="9">T9</option><option value="10">T10</option><option value="10.1">T10 TG1</option><option value="10.2">T10 TG2</option><option value="10.3">T10 TG3</option><option value="10.4">T10 TG4</option><option value="10.5">T10 TG5</option><option value="11">T11</option></select>
-              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block text-xs font-semibold text-slate-300">Archer tier
+                  <select id="advArchTier" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums"><option value="1">T1</option><option value="2">T2</option><option value="3">T3</option><option value="4">T4</option><option value="5">T5</option><option value="6" selected>T6</option><option value="7">T7</option><option value="8">T8</option><option value="9">T9</option><option value="10">T10</option><option value="11">T11</option></select>
+                </label>
+                <label class="block text-xs font-semibold text-slate-300">True Gold
+                  <select id="advArchTg" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums"><option value="0">None</option><option value="1">TG1</option><option value="2">TG2</option><option value="3">TG3</option><option value="4">TG4</option><option value="5">TG5</option></select>
+                </label>
+              </div>
               <label class="block text-xs font-semibold text-slate-300">Archer Attack bonus (%)
                 <input id="advArchAtk" type="number" min="0" step="0.1" value="0" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
               </label>
@@ -547,12 +562,15 @@
       'joinerCavPct',
       'joinerArchPct',
       'advInfTier',
+      'advInfTg',
       'advInfAtk',
       'advInfLeth',
       'advCavTier',
+      'advCavTg',
       'advCavAtk',
       'advCavLeth',
       'advArchTier',
+      'advArchTg',
       'advArchAtk',
       'advArchLeth',
     ];
@@ -654,6 +672,12 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return null;
+        // Earlier tier values such as "10.3" meant tier 10, True Gold 3
+        const saved = parsed.fields || parsed;
+        ['Inf', 'Cav', 'Arch'].forEach((key) => {
+          const [tier, trueGold] = String(saved[`adv${key}Tier`] || '').split('.');
+          if (trueGold) Object.assign(saved, { [`adv${key}Tier`]: tier, [`adv${key}Tg`]: trueGold });
+        });
         return {
           // Older versions saved the fields at the top level
           fields: parsed.fields && typeof parsed.fields === 'object' ? parsed.fields : parsed,
@@ -1413,19 +1437,58 @@
       }
     });
 
-    // Base attack per tier (Infantry, Cavalry, Archer), from kingshotsim.com/rally-and-troops
+    // Base attack by troop type: one row per tier T1-T11, columns are True Gold 0-5
+    // Source: table from kingshotcalculator.com/blog/troop-base-stats
     const TIER_ATTACK = {
-      '6': [243, 730, 974], '9': [400, 1200, 1600], '10': [472, 1416, 1888],
-      '10.1': [491, 1473, 1964], '10.2': [515, 1546, 2062], '10.3': [541, 1624, 2165],
-      '10.4': [568, 1705, 2273], '10.5': [597, 1790, 2387], '11': [566, 1699, 2266],
+      Inf: [
+        [63, 66, 69, 72, 76, 80],
+        [94, 98, 103, 108, 113, 119],
+        [132, 137, 144, 151, 159, 167],
+        [172, 179, 188, 197, 207, 217],
+        [206, 214, 225, 236, 248, 260],
+        [243, 253, 265, 279, 293, 307],
+        [287, 298, 313, 329, 346, 363],
+        [339, 353, 370, 389, 408, 429],
+        [400, 416, 437, 459, 482, 506],
+        [472, 491, 515, 541, 568, 597],
+        [566, 589, 618, 649, 681, 716],
+      ],
+      Cav: [
+        [189, 197, 206, 217, 228, 239],
+        [283, 294, 309, 324, 341, 358],
+        [397, 413, 434, 455, 478, 502],
+        [516, 537, 563, 592, 621, 652],
+        [619, 644, 676, 710, 745, 782],
+        [730, 759, 797, 837, 879, 923],
+        [862, 896, 941, 988, 1038, 1090],
+        [1017, 1058, 1111, 1166, 1224, 1286],
+        [1200, 1248, 1310, 1376, 1445, 1517],
+        [1416, 1473, 1546, 1624, 1705, 1790],
+        [1699, 1767, 1855, 1948, 2045, 2148],
+      ],
+      Arch: [
+        [252, 262, 275, 289, 303, 319],
+        [378, 393, 413, 433, 455, 478],
+        [529, 550, 578, 607, 637, 669],
+        [688, 716, 751, 789, 828, 870],
+        [825, 858, 901, 946, 993, 1043],
+        [974, 1013, 1064, 1117, 1173, 1231],
+        [1149, 1195, 1255, 1317, 1383, 1452],
+        [1356, 1410, 1481, 1555, 1633, 1714],
+        [1600, 1664, 1747, 1835, 1926, 2023],
+        [1888, 1964, 2062, 2165, 2273, 2387],
+        [2266, 2357, 2474, 2598, 2728, 2865],
+      ],
     };
 
     // Damage grows with the square root of each type's count,
     // so the best share of a type is proportional to its strength squared.
     document.getElementById('advCalcBtn').addEventListener('click', () => {
-      const weights = ['Inf', 'Cav', 'Arch'].map((key, i) => {
+      const weights = ['Inf', 'Cav', 'Arch'].map((key) => {
         const num = (field) => Math.max(0, parseFloat(document.getElementById(`adv${key}${field}`).value) || 0);
-        const base = TIER_ATTACK[document.getElementById(`adv${key}Tier`).value][i];
+        const tier = Number(document.getElementById(`adv${key}Tier`).value);
+        const trueGold = Number(document.getElementById(`adv${key}Tg`).value);
+        const base = TIER_ATTACK[key][tier - 1][trueGold];
         const archerBonus = key === 'Arch' ? 1.1 : 1;
         return (base * (1 + num('Atk') / 100) * (1 + num('Leth') / 100) * archerBonus) ** 2;
       });
