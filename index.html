@@ -3,11 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Kingshot Raging Bear Deployment Calculator (Debug)</title>
+  <title>Kingshot Raging Bear Deployment Calculator</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* Base dark slate theme and responsive overflow safety */
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #090d16;
       color: #f1f5f9;
       overflow-x: hidden;
@@ -15,26 +22,58 @@
     .panel {
       background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(12, 18, 30, 0.98) 100%);
       border: 1px solid rgba(51, 65, 85, 0.65);
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
     }
   </style>
 </head>
-<body class="min-h-screen antialiased">
-  <div class="mx-auto w-full max-w-6xl px-4 py-6 space-y-6">
-    <header class="panel rounded-2xl p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Kingshot • Raging Bear / Bear Hunt</div>
-        <h1 class="text-2xl font-extrabold text-white mt-1">Raging Bear Deployment Calculator</h1>
+<body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <div class="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8 space-y-5 sm:space-y-6">
+    <!-- Top Header -->
+    <header class="panel rounded-2xl p-4 sm:p-6 lg:p-7">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div class="space-y-1.5 min-w-0">
+          <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-amber-300">
+            Kingshot • Raging Bear / Bear Hunt
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+            Raging Bear Deployment Calculator
+          </h1>
+          <p class="max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-400">
+            Configure your unlocked hero generation, excluded heroes, troop reserves, starting rally cap, and exact joiner team cap. Combines heroes freely across generations with a moderate preference for pairing Attack and Lethality heroes on the same team, using Utility heroes only when no offensive/hybrid hero remains in that class.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="resetFormBtn"
+          class="w-full sm:w-auto shrink-0 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-700"
+        >
+          Reset Defaults
+        </button>
       </div>
-      <button type="button" id="resetFormBtn" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-700">
-        Reset Defaults
-      </button>
     </header>
 
-    <form id="bearForm" class="panel rounded-2xl p-6 space-y-5" novalidate>
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div>
-          <label for="unlockedGen" class="block text-sm font-semibold text-slate-200 mb-1">Unlocked Generation</label>
-          <select id="unlockedGen" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white">
+    <!-- Single-Page Configuration Form -->
+    <form id="bearForm" class="space-y-5 sm:space-y-6" novalidate>
+      <!-- Section 1: Generation, Exclusions, Teams & Mode -->
+      <section class="panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-5 sm:space-y-6">
+        <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4">
+          <h2 class="text-base sm:text-lg font-bold text-white">1. Hero Generation, Exclusions, Teams &amp; Mode</h2>
+          <span class="text-xs font-semibold text-amber-300">Any Gen Mix • Max 1 Inf • 1 Cav • 1 Arch per Team</span>
+        </div>
+
+        <!-- Unlocked Hero Generations Dropdown -->
+        <div class="space-y-2">
+          <label for="unlockedGen" class="block text-sm font-semibold text-slate-200">
+            Unlocked Hero Generations <span class="text-rose-400">*</span>
+          </label>
+          <p class="text-xs text-slate-400">
+            Selecting a generation dynamically filters both the Excluded Heroes checkboxes and the Unlocked Hero Roster below to show only heroes available up to that generation. Any unlocked generation can be mixed freely on the same team.
+          </p>
+          <select
+            id="unlockedGen"
+            name="unlockedGen"
+            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+          >
             <option value="1">Gen 1</option>
             <option value="2">Gen 2</option>
             <option value="3">Gen 3</option>
@@ -45,324 +84,1294 @@
           </select>
         </div>
 
-        <div>
-          <label for="dispatchTeams" class="block text-sm font-semibold text-slate-200 mb-1">Dispatch Teams</label>
-          <input id="dispatchTeams" type="number" min="1" max="12" value="7" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+        <!-- Excluded Heroes Checkboxes -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-semibold text-slate-200">
+              Excluded Heroes (Unavailable / Locked / Omitted)
+            </span>
+            <span id="genFilterPill" class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
+              Showing up to [Gen 5]
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Check any hero you want to exclude. Margot is used as the rally starter on Team 6 (Joiner 5) when available (not excluded). If a designated joiner starter is excluded, its slot stays <code class="text-amber-300">Empty</code> without adding a replacement hero.
+          </p>
+
+          <div
+            id="excludedHeroesContainer"
+            class="space-y-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-5"
+          ></div>
         </div>
 
-        <div>
-          <label for="deploymentMode" class="block text-sm font-semibold text-slate-200 mb-1">Deployment Mode</label>
-          <select id="deploymentMode" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white">
-            <option value="starter_and_joiners" selected>Rally Starter + Joiners</option>
-            <option value="joiner_only">Joiner-Only</option>
+        <!-- Teams & Mode Responsive Grid -->
+        <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
+          <div class="space-y-2">
+            <label for="dispatchTeams" class="block text-sm font-semibold text-slate-200">
+              Number of Simultaneous Dispatch Teams <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="dispatchTeams"
+              name="dispatchTeams"
+              type="number"
+              min="1"
+              max="12"
+              step="1"
+              value="7"
+              required
+              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label for="deploymentMode" class="block text-sm font-semibold text-slate-200">
+              Deployment Mode <span class="text-rose-400">*</span>
+            </label>
+            <select
+              id="deploymentMode"
+              name="deploymentMode"
+              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            >
+              <option value="starter_and_joiners" selected>Rally Starter + Joiners</option>
+              <option value="joiner_only">Joiner-Only</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Available Troops & Capacities -->
+      <section class="panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-5 sm:space-y-6">
+        <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4">
+          <h2 class="text-base sm:text-lg font-bold text-white">2. Available Troops &amp; Troop Capacities</h2>
+          <span class="text-xs font-medium text-slate-400">Exact Joiner Cap Enforced</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
+          <div class="space-y-2">
+            <label for="availInfantry" class="block text-sm font-semibold text-slate-200">
+              Available Infantry <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="availInfantry"
+              name="availInfantry"
+              type="number"
+              min="0"
+              step="1"
+              value="0"
+              required
+              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label for="availCavalry" class="block text-sm font-semibold text-slate-200">
+              Available Cavalry <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="availCavalry"
+              name="availCavalry"
+              type="number"
+              min="0"
+              step="1"
+              value="0"
+              required
+              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label for="availArchers" class="block text-sm font-semibold text-slate-200">
+              Available Archers <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="availArchers"
+              name="availArchers"
+              type="number"
+              min="0"
+              step="1"
+              value="0"
+              required
+              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
+          <div id="starterCapField" class="space-y-2">
+            <label for="starterCap" class="block text-sm font-semibold text-slate-200">
+              Max Troop Capacity for the Starting Rally <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="starterCap"
+              name="starterCap"
+              type="number"
+              min="1"
+              step="1"
+              value="0"
+              required
+              class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label for="joinerCap" class="block text-sm font-semibold text-amber-200">
+              Max Troop Capacity for Each Joiner Team <span class="text-rose-400">*</span>
+            </label>
+            <p class="text-xs text-slate-400">
+              Default 90,000, change it to your own cap.
+            </p>
+            <input
+              id="joinerCap"
+              name="joinerCap"
+              type="number"
+              min="0"
+              step="5000"
+              value="90000"
+              placeholder="Enter exact joiner team capacity, e.g. 90000"
+              required
+              class="w-full rounded-xl border border-amber-500/50 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white tabular-nums focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Distribution Choice -->
+      <section class="panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-5">
+        <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4">
+          <h2 class="text-base sm:text-lg font-bold text-white">3. Distribution Choice</h2>
+          <span class="text-xs font-medium text-slate-400">Automatic or Custom Split</span>
+        </div>
+
+        <div class="space-y-2">
+          <label for="distributionChoice" class="block text-sm font-semibold text-slate-200">
+            Distribution Mode <span class="text-rose-400">*</span>
+          </label>
+          <select
+            id="distributionChoice"
+            name="distributionChoice"
+            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+          >
+            <option value="automatic" selected>Automatic (10% Inf / 10% Cav / 80% Arch Rally Starter; 1% Inf / 17% Cav / 82% Arch Joiners + Smooth Archer Drain)</option>
+            <option value="custom">Custom Ratios / Split</option>
           </select>
         </div>
-      </div>
 
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div>
-          <label for="availInfantry" class="block text-sm font-semibold text-slate-200 mb-1">Available Infantry</label>
-          <input id="availInfantry" type="number" min="0" value="50000" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+        <div class="space-y-2">
+          <label for="teamBalance" class="block text-sm font-semibold text-slate-200">
+            Team Balance
+          </label>
+          <p class="text-xs text-slate-400">
+            How joiner teams share troops when there are too few or spare ones. The rally starter is always filled first.
+          </p>
+          <select
+            id="teamBalance"
+            name="teamBalance"
+            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 sm:px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+          >
+            <option value="in_order" selected>Fill teams in order</option>
+            <option value="even">Spread evenly across joiners</option>
+          </select>
         </div>
-        <div>
-          <label for="availCavalry" class="block text-sm font-semibold text-slate-200 mb-1">Available Cavalry</label>
-          <input id="availCavalry" type="number" min="0" value="100000" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
-        </div>
-        <div>
-          <label for="availArchers" class="block text-sm font-semibold text-slate-200 mb-1">Available Archers</label>
-          <input id="availArchers" type="number" min="0" value="400000" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
-        </div>
-      </div>
 
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div id="starterCapField">
-          <label for="starterCap" class="block text-sm font-semibold text-slate-200 mb-1">Starting Rally Cap</label>
-          <input id="starterCap" type="number" min="0" value="100000" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
-        </div>
-        <div>
-          <label for="joinerCap" class="block text-sm font-semibold text-amber-200 mb-1">Joiner Team Cap</label>
-          <input id="joinerCap" type="number" min="0" step="5000" value="90000" class="w-full rounded-xl border border-amber-500/50 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
-        </div>
-      </div>
+        <div id="customRatiosBox" class="hidden space-y-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 sm:p-5">
+          <div id="customStarterGroup" class="space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-300">
+              Rally Starter Relative Distribution (%) — Must Total 100%
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="space-y-1.5">
+                <label for="starterInfPct" class="block text-xs font-semibold text-slate-300">Starter Infantry (%)</label>
+                <input id="starterInfPct" name="starterInfPct" type="number" min="0" max="100" step="0.1" value="10" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="starterCavPct" class="block text-xs font-semibold text-slate-300">Starter Cavalry (%)</label>
+                <input id="starterCavPct" name="starterCavPct" type="number" min="0" max="100" step="0.1" value="10" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="starterArchPct" class="block text-xs font-semibold text-slate-300">Starter Archers (%)</label>
+                <input id="starterArchPct" name="starterArchPct" type="number" min="0" max="100" step="0.1" value="80" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+              </div>
+            </div>
+          </div>
 
-      <div>
-        <span class="block text-sm font-semibold text-slate-200 mb-2">Excluded Heroes</span>
-        <div id="excludedHeroesContainer" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"></div>
-      </div>
+          <div class="space-y-3 pt-3 border-t border-slate-800">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-300">
+              Standard Joiner Ratios (%) — Must Total 100%
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="space-y-1.5">
+                <label for="joinerInfPct" class="block text-xs font-semibold text-slate-300">Joiner Infantry (%)</label>
+                <input id="joinerInfPct" name="joinerInfPct" type="number" min="0" max="100" step="0.1" value="1" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="joinerCavPct" class="block text-xs font-semibold text-slate-300">Joiner Cavalry (%)</label>
+                <input id="joinerCavPct" name="joinerCavPct" type="number" min="0" max="100" step="0.1" value="17" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="joinerArchPct" class="block text-xs font-semibold text-slate-300">Joiner Archers (%)</label>
+                <input id="joinerArchPct" name="joinerArchPct" type="number" min="0" max="100" step="0.1" value="82" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+              </div>
+            </div>
+          </div>
+        </div>
 
-      <button type="submit" id="calcBtn" class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3 text-sm font-bold text-slate-950 hover:from-amber-400 hover:to-orange-400">
-        Calculate Deployment
-      </button>
+        <button
+          type="submit"
+          class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:from-amber-400 hover:to-orange-400"
+        >
+          Calculate Deployment
+        </button>
+      </section>
     </form>
 
-    <div id="statusBanner" class="hidden rounded-2xl border px-4 py-3 text-sm"></div>
+    <!-- Status / Validation Banner -->
+    <div id="statusBanner" class="hidden rounded-2xl border px-4 sm:px-5 py-4 text-sm leading-relaxed"></div>
 
-    <section id="outputSection" class="hidden panel rounded-2xl p-6 space-y-4">
-      <div id="summaryText" class="text-sm font-semibold text-emerald-300 tabular-nums"></div>
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[720px] border-collapse text-left text-xs sm:text-sm">
-          <thead>
-            <tr class="border-b border-slate-800 text-slate-300 uppercase text-xs">
-              <th class="py-2.5 px-3">Team</th>
-              <th class="py-2.5 px-3">Role</th>
-              <th class="py-2.5 px-3">Troops (Inf / Cav / Arch)</th>
-              <th class="py-2.5 px-3">Total</th>
-              <th class="py-2.5 px-3">Assigned Heroes &amp; Bonuses</th>
-            </tr>
-          </thead>
-          <tbody id="deploymentTableBody" class="divide-y divide-slate-800/80"></tbody>
-        </table>
+    <!-- Deployment Output Section -->
+    <section id="outputSection" class="hidden space-y-5 sm:space-y-6">
+      <!-- Remaining Reserves & Summary Cards -->
+      <div class="grid grid-cols-1 gap-3.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="panel rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Deployed</div>
+          <div id="metricDeployed" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-white tabular-nums">0</div>
+          <div id="metricDeployedSub" class="mt-1 text-xs text-slate-400">Across 7 teams</div>
+        </div>
+        <div class="panel rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Remaining Infantry</div>
+          <div id="metricRemInf" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-emerald-300 tabular-nums">0</div>
+          <div class="mt-1 text-xs text-slate-400">Barracks reserve</div>
+        </div>
+        <div class="panel rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Remaining Cavalry</div>
+          <div id="metricRemCav" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-sky-300 tabular-nums">0</div>
+          <div class="mt-1 text-xs text-slate-400">Barracks reserve</div>
+        </div>
+        <div class="panel rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Remaining Archers</div>
+          <div id="metricRemArch" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-amber-300 tabular-nums">0</div>
+          <div id="metricArcherDrainStatus" class="mt-1 text-xs text-slate-400">Drain status</div>
+        </div>
+      </div>
+
+      <!-- Results Table -->
+      <div class="panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-4">
+        <div class="flex flex-col gap-3 border-b border-slate-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-white">Team Troop Distribution &amp; Assigned Heroes</h2>
+            <p class="text-xs text-slate-400">
+              Heroes from any unlocked generation can be combined on the same team (max 1 Infantry, 1 Cavalry, and 1 Archer per team), with a moderate preference for pairing an Attack hero and a Lethality hero on the same team.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="copySummaryBtn"
+            class="w-full sm:w-auto shrink-0 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-amber-500/50 hover:text-amber-300"
+          >
+            Copy Plan Summary
+          </button>
+        </div>
+        <div id="copyFeedback" class="hidden text-xs font-medium text-emerald-400"></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-3 space-y-1">
+          <div id="pairSummary" class="text-sm font-semibold text-emerald-300 tabular-nums"></div>
+          <div id="trainSummary" class="text-sm font-semibold text-slate-100 tabular-nums"></div>
+          <div id="trainNote" class="text-xs text-slate-400">Team lines can add up to more than this, because substitutes used by one team leave fewer troops for later teams.</div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800 -mx-1 sm:mx-0">
+          <table class="w-full min-w-[780px] border-collapse text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-900/95 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300">
+                <th class="px-3.5 sm:px-4 py-3">Team</th>
+                <th class="px-3.5 sm:px-4 py-3">Role</th>
+                <th class="px-3.5 sm:px-4 py-3">Cap</th>
+                <th class="px-3.5 sm:px-4 py-3">Relative (%) &amp; Absolute Troops</th>
+                <th class="px-3.5 sm:px-4 py-3">Total Troops</th>
+                <th class="px-3.5 sm:px-4 py-3">Assigned Heroes (Any Gen Mix • Moderate Atk + Leth)</th>
+              </tr>
+            </thead>
+            <tbody id="deploymentTableBody" class="divide-y divide-slate-800/80 bg-slate-950/50"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Unlocked Hero Roster by Generation Level -->
+      <div class="panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-4">
+        <div class="flex flex-col gap-2 border-b border-slate-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Unlocked Hero Roster by Generation Level</h2>
+            <p id="rosterSubtitle" class="text-xs text-slate-400">
+              Heroes available up to [Gen 5], labeled with generation level, troop class, and offense focus.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">Eligible</span>
+            <span class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 font-semibold text-rose-300">Excluded</span>
+          </div>
+        </div>
+        <div id="rosterByGenContainer" class="space-y-4"></div>
       </div>
     </section>
   </div>
 
   <script>
-    const logInfo = (msg, data) => {
-      if (data !== undefined) console.log(`[BearCalc] ${msg}`, data);
-      else console.log(`[BearCalc] ${msg}`);
-    };
-    const logErr = (msg, err) => {
-      console.error(`[BearCalc ERROR] ${msg}`, err || '');
-    };
-
-    window.addEventListener('error', (ev) => {
-      logErr(`Uncaught window error at ${ev.filename || 'inline'}:${ev.lineno || '?'}:${ev.colno || '?'}`, ev.message || ev.error);
-    });
-    window.addEventListener('unhandledrejection', (ev) => {
-      logErr('Unhandled promise rejection', ev.reason);
-    });
-
-    logInfo('Script start', { href: window.location.href, protocol: window.location.protocol });
-
     const STORAGE_KEY = 'kingshot_raging_bear_calculator_state_v1';
 
+    /**
+     * Kingshot hero catalog with generation order (1..7 = Gen 1..7, 8 = Epic, 9 = Rare),
+     * display generation tag, canonical name, troop class, rally starter priority,
+     * and offenseType ('lethality' | 'attack' | 'hybrid' | 'utility').
+     * Any unlocked generation can be combined freely within a single team.
+     */
     const HERO_CATALOG = [
-      { name: 'Amadeus', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', priority: 95, offenseType: 'lethality', skillPctLabel: '+25% Lethality (Lv5)' },
-      { name: 'Helga', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', priority: 70, offenseType: 'attack', skillPctLabel: 'Dmg Taken Reduction' },
-      { name: 'Jabel', cls: 'Cavalry', genOrder: 1, genLabel: '[Gen 1]', priority: 65, offenseType: 'attack', skillPctLabel: 'Dmg Taken Reduction' },
-      { name: 'Saul', cls: 'Archer', genOrder: 1, genLabel: '[Gen 1]', priority: 50, offenseType: 'utility', skillPctLabel: 'Utility / Support' },
-      { name: 'Zoe', cls: 'Infantry', genOrder: 2, genLabel: '[Gen 2]', priority: 85, offenseType: 'lethality', skillPctLabel: '24% Chance (Lv5)' },
-      { name: 'Hilde', cls: 'Cavalry', genOrder: 2, genLabel: '[Gen 2]', priority: 72, offenseType: 'hybrid', skillPctLabel: '+15% Attack (Lv5)' },
-      { name: 'Marlin', cls: 'Archer', genOrder: 2, genLabel: '[Gen 2]', priority: 68, offenseType: 'attack', skillPctLabel: '20% Chance (Lv5)' },
-      { name: 'Eric', cls: 'Infantry', genOrder: 3, genLabel: '[Gen 3]', priority: 88, offenseType: 'utility', skillPctLabel: 'Enemy Atk Reduction' },
-      { name: 'Petra', cls: 'Cavalry', genOrder: 3, genLabel: '[Gen 3]', priority: 96, offenseType: 'attack', skillPctLabel: 'Enemy Dmg Taken' },
-      { name: 'Jaeger', cls: 'Archer', genOrder: 3, genLabel: '[Gen 3]', priority: 62, offenseType: 'lethality', skillPctLabel: 'Lethality / Skill' },
-      { name: 'Alcar', cls: 'Infantry', genOrder: 4, genLabel: '[Gen 4]', priority: 92, offenseType: 'lethality', skillPctLabel: 'Dmg Taken Reduction' },
-      { name: 'Margot', cls: 'Cavalry', genOrder: 4, genLabel: '[Gen 4]', priority: 84, offenseType: 'attack', skillPctLabel: '+25% Attack (Lv5)' },
-      { name: 'Rosa', cls: 'Archer', genOrder: 4, genLabel: '[Gen 4]', priority: 94, offenseType: 'attack', skillPctLabel: 'All-Squad Dmg Up' },
-      { name: 'Long Fei', cls: 'Infantry', genOrder: 5, genLabel: '[Gen 5]', priority: 93, offenseType: 'lethality', skillPctLabel: 'Lethality / Skill' },
-      { name: 'Thrud', cls: 'Cavalry', genOrder: 5, genLabel: '[Gen 5]', priority: 91, offenseType: 'hybrid', skillPctLabel: 'Dmg Taken Reduction' },
-      { name: 'Vivian', cls: 'Archer', genOrder: 5, genLabel: '[Gen 5]', priority: 99, offenseType: 'attack', skillPctLabel: '+25% Attack (Lv5)' },
-      { name: 'Triton', cls: 'Infantry', genOrder: 6, genLabel: '[Gen 6]', priority: 97, offenseType: 'utility', skillPctLabel: 'Utility / Support' },
-      { name: 'Sophia', cls: 'Cavalry', genOrder: 6, genLabel: '[Gen 6]', priority: 95, offenseType: 'lethality', skillPctLabel: 'Lethality / Skill' },
-      { name: 'Yang', cls: 'Archer', genOrder: 6, genLabel: '[Gen 6]', priority: 98, offenseType: 'attack', skillPctLabel: 'Attack / Skill' },
-      { name: 'Charles', cls: 'Infantry', genOrder: 7, genLabel: '[Gen 7]', priority: 99, offenseType: 'lethality', skillPctLabel: 'Lethality / Skill' },
-      { name: 'Ava', cls: 'Cavalry', genOrder: 7, genLabel: '[Gen 7]', priority: 98, offenseType: 'attack', skillPctLabel: 'Attack / Skill' },
-      { name: 'Wee & Woo', cls: 'Archer', genOrder: 7, genLabel: '[Gen 7]', priority: 100, offenseType: 'hybrid', skillPctLabel: 'Dual Offense / Skill' },
-      { name: 'Chenko', cls: 'Infantry', genOrder: 8, genLabel: '[Epic]', priority: 58, offenseType: 'lethality', skillPctLabel: '+25% Lethality (Lv5)' },
-      { name: 'Yeonwoo', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', priority: 56, offenseType: 'lethality', skillPctLabel: '+25% Lethality (Lv5)' },
-      { name: 'Amane', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', priority: 55, offenseType: 'attack', skillPctLabel: '+25% Attack (Lv5)' },
-      { name: 'Fahd', cls: 'Cavalry', genOrder: 8, genLabel: '[Epic]', priority: 48, offenseType: 'attack', skillPctLabel: '25% Skill (Lv5)' },
-      { name: 'Gordon', cls: 'Cavalry', genOrder: 8, genLabel: '[Epic]', priority: 46, offenseType: 'utility', skillPctLabel: '+25% Squad Health' },
-      { name: 'Diana', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', priority: 44, offenseType: 'utility', skillPctLabel: 'March / Utility' },
-      { name: 'Howard', cls: 'Infantry', genOrder: 8, genLabel: '[Epic]', priority: 45, offenseType: 'utility', skillPctLabel: 'Utility / Support' },
-      { name: 'Quinn', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', priority: 42, offenseType: 'lethality', skillPctLabel: 'Lethality / Skill' },
-      { name: 'Seth', cls: 'Infantry', genOrder: 9, genLabel: '[Rare]', priority: 30, offenseType: 'utility', skillPctLabel: 'Basic Utility' },
-      { name: 'Forrest', cls: 'Cavalry', genOrder: 9, genLabel: '[Rare]', priority: 28, offenseType: 'utility', skillPctLabel: 'Basic Utility' },
-      { name: 'Olive', cls: 'Archer', genOrder: 9, genLabel: '[Rare]', priority: 26, offenseType: 'utility', skillPctLabel: 'Basic Utility' },
-      { name: 'Edwin', cls: 'Infantry', genOrder: 9, genLabel: '[Rare]', priority: 25, offenseType: 'utility', skillPctLabel: 'Basic Utility' }
+      // Gen 1
+      { name: 'Amadeus', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 95, offenseType: 'lethality' },
+      { name: 'Helga', cls: 'Infantry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 70, offenseType: 'attack' },
+      { name: 'Jabel', cls: 'Cavalry', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 65, offenseType: 'attack' },
+      { name: 'Saul', cls: 'Archer', genOrder: 1, genLabel: '[Gen 1]', starterPriority: 50, offenseType: 'utility' },
+
+      // Gen 2
+      { name: 'Zoe', cls: 'Infantry', genOrder: 2, genLabel: '[Gen 2]', starterPriority: 85, offenseType: 'lethality' },
+      { name: 'Hilde', cls: 'Cavalry', genOrder: 2, genLabel: '[Gen 2]', starterPriority: 72, offenseType: 'hybrid' },
+      { name: 'Marlin', cls: 'Archer', genOrder: 2, genLabel: '[Gen 2]', starterPriority: 68, offenseType: 'attack' },
+
+      // Gen 3
+      { name: 'Eric', cls: 'Infantry', genOrder: 3, genLabel: '[Gen 3]', starterPriority: 88, offenseType: 'utility' },
+      { name: 'Petra', cls: 'Cavalry', genOrder: 3, genLabel: '[Gen 3]', starterPriority: 96, offenseType: 'attack' },
+      { name: 'Jaeger', cls: 'Archer', genOrder: 3, genLabel: '[Gen 3]', starterPriority: 62, offenseType: 'lethality' },
+
+      // Gen 4
+      { name: 'Alcar', cls: 'Infantry', genOrder: 4, genLabel: '[Gen 4]', starterPriority: 92, offenseType: 'lethality' },
+      { name: 'Margot', cls: 'Cavalry', genOrder: 4, genLabel: '[Gen 4]', starterPriority: 84, offenseType: 'attack' },
+      { name: 'Rosa', cls: 'Archer', genOrder: 4, genLabel: '[Gen 4]', starterPriority: 94, offenseType: 'attack' },
+
+      // Gen 5
+      { name: 'Long Fei', cls: 'Infantry', genOrder: 5, genLabel: '[Gen 5]', starterPriority: 93, offenseType: 'lethality' },
+      { name: 'Thrud', cls: 'Cavalry', genOrder: 5, genLabel: '[Gen 5]', starterPriority: 91, offenseType: 'hybrid' },
+      { name: 'Vivian', cls: 'Archer', genOrder: 5, genLabel: '[Gen 5]', starterPriority: 99, offenseType: 'attack' },
+
+      // Gen 6
+      { name: 'Triton', cls: 'Infantry', genOrder: 6, genLabel: '[Gen 6]', starterPriority: 97, offenseType: 'utility' },
+      { name: 'Sophia', cls: 'Cavalry', genOrder: 6, genLabel: '[Gen 6]', starterPriority: 95, offenseType: 'lethality' },
+      { name: 'Yang', cls: 'Archer', genOrder: 6, genLabel: '[Gen 6]', starterPriority: 98, offenseType: 'attack' },
+
+      // Gen 7
+      { name: 'Charles', cls: 'Infantry', genOrder: 7, genLabel: '[Gen 7]', starterPriority: 99, offenseType: 'lethality' },
+      { name: 'Ava', cls: 'Cavalry', genOrder: 7, genLabel: '[Gen 7]', starterPriority: 98, offenseType: 'attack' },
+      { name: 'Wee & Woo', cls: 'Archer', genOrder: 7, genLabel: '[Gen 7]', starterPriority: 100, offenseType: 'hybrid' },
+
+      // Epic
+      { name: 'Chenko', cls: 'Infantry', genOrder: 8, genLabel: '[Epic]', starterPriority: 58, offenseType: 'lethality' },
+      { name: 'Yeonwoo', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 56, offenseType: 'lethality' },
+      { name: 'Amane', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 55, offenseType: 'attack' },
+      { name: 'Fahd', cls: 'Cavalry', genOrder: 8, genLabel: '[Epic]', starterPriority: 48, offenseType: 'attack' },
+      { name: 'Gordon', cls: 'Cavalry', genOrder: 8, genLabel: '[Epic]', starterPriority: 46, offenseType: 'utility' },
+      { name: 'Diana', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 44, offenseType: 'utility' },
+      { name: 'Howard', cls: 'Infantry', genOrder: 8, genLabel: '[Epic]', starterPriority: 45, offenseType: 'utility' },
+      { name: 'Quinn', cls: 'Archer', genOrder: 8, genLabel: '[Epic]', starterPriority: 42, offenseType: 'lethality' },
+
+      // Rare
+      { name: 'Seth', cls: 'Infantry', genOrder: 9, genLabel: '[Rare]', starterPriority: 30, offenseType: 'utility' },
+      { name: 'Forrest', cls: 'Cavalry', genOrder: 9, genLabel: '[Rare]', starterPriority: 28, offenseType: 'utility' },
+      { name: 'Olive', cls: 'Archer', genOrder: 9, genLabel: '[Rare]', starterPriority: 26, offenseType: 'utility' },
+      { name: 'Edwin', cls: 'Infantry', genOrder: 9, genLabel: '[Rare]', starterPriority: 25, offenseType: 'utility' },
     ];
 
-    const JOINER_STARTER_MAP = { 1: 'Chenko', 2: 'Amadeus', 3: 'Yeonwoo', 4: 'Amane', 5: 'Margot', 6: 'Hilde' };
-    const norm = (s) => String(s || '').trim().toLowerCase();
+    const DEFAULT_EXCLUDED = new Set([]);
+
+    const JOINER_STARTER_MAP = {
+      1: 'Chenko',
+      2: 'Amadeus',
+      3: 'Yeonwoo',
+      4: 'Amane',
+      5: 'Margot',
+      6: 'Hilde',
+    };
+
+    const PERSISTED_INPUT_IDS = [
+      'unlockedGen',
+      'dispatchTeams',
+      'deploymentMode',
+      'availInfantry',
+      'availCavalry',
+      'availArchers',
+      'starterCap',
+      'joinerCap',
+      'distributionChoice',
+      'teamBalance',
+      'starterInfPct',
+      'starterCavPct',
+      'starterArchPct',
+      'joinerInfPct',
+      'joinerCavPct',
+      'joinerArchPct',
+    ];
+
+    const formEl = document.getElementById('bearForm');
+    const unlockedGenEl = document.getElementById('unlockedGen');
+    const deploymentModeEl = document.getElementById('deploymentMode');
+    const distributionChoiceEl = document.getElementById('distributionChoice');
+    const starterCapFieldEl = document.getElementById('starterCapField');
+    const customRatiosBoxEl = document.getElementById('customRatiosBox');
+    const customStarterGroupEl = document.getElementById('customStarterGroup');
+    const excludedContainerEl = document.getElementById('excludedHeroesContainer');
+    const genFilterPillEl = document.getElementById('genFilterPill');
+    const statusBannerEl = document.getElementById('statusBanner');
+    const outputSectionEl = document.getElementById('outputSection');
+
+    let latestCopyText = '';
+
+    function normalizeName(str) {
+      return String(str || '').trim().toLowerCase();
+    }
+
+    function isHeroUnlocked(hero, maxGen) {
+      return hero.genOrder <= 7 ? hero.genOrder <= maxGen : true;
+    }
+
+    function isHeroExcluded(heroName, excludedSet) {
+      const n = normalizeName(heroName);
+      if (!n) return false;
+      if (excludedSet.has(n)) return true;
+      if (n === 'long fei' && excludedSet.has('longfong')) return true;
+      if (n === 'longfong' && excludedSet.has('long fei')) return true;
+      return false;
+    }
+
+    function formatPct(part, total) {
+      if (!total || total <= 0) return '0%';
+      const pct = (part / total) * 100;
+      const rounded = Math.round(pct * 10) / 10;
+      return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`;
+    }
+
+    function buildRelativeLabel(team) {
+      if (team.isStarter && team.ratioLabel) {
+        return team.ratioLabel;
+      }
+      if (!team.total || team.total <= 0) {
+        return '0% Inf / 0% Cav / 0% Arch';
+      }
+      return `${formatPct(team.inf, team.total)} Inf / ${formatPct(team.cav, team.total)} Cav / ${formatPct(team.arch, team.total)} Arch`;
+    }
+
+    function buildAbsoluteLabel(team) {
+      return `${team.inf.toLocaleString()} Inf / ${team.cav.toLocaleString()} Cav / ${team.arch.toLocaleString()} Arch`;
+    }
+
+    function formatMissingTypes(counts) {
+      return [['inf', 'Inf'], ['cav', 'Cav'], ['arch', 'Arch']]
+        .filter(([key]) => counts[key] > 0)
+        .map(([key, label]) => `${counts[key].toLocaleString()} ${label}`)
+        .join(' / ');
+    }
+
+    function buildMissingLabel(team) {
+      const text = formatMissingTypes(team.missing);
+      return text ? `Missing: ${text}` : '✓ Complete';
+    }
+
+    function buildTrainLabel(toTrain) {
+      const types = formatMissingTypes(toTrain);
+      return types ? `Troops to train: ${types}` : '✓ No troops to train';
+    }
 
     function getExcludedSet() {
-      const checked = Array.from(document.querySelectorAll('input[name="excludedHero"]:checked')).map((el) => norm(el.value));
-      logInfo('getExcludedSet()', checked);
-      return new Set(checked);
+      const set = new Set();
+      document.querySelectorAll('input[name="excludedHero"]:checked').forEach((cb) => {
+        set.add(normalizeName(cb.value));
+      });
+      return set;
     }
 
-    function renderExcluded(presetSet = null) {
-      const maxGen = parseInt(document.getElementById('unlockedGen').value, 10) || 5;
-      const checked = presetSet || getExcludedSet();
-      const list = HERO_CATALOG.filter((h) => (h.genOrder <= 7 ? h.genOrder <= maxGen : true));
-      logInfo('renderExcluded()', { maxGen, count: list.length });
-      document.getElementById('excludedHeroesContainer').innerHTML = list.map((h) => `
-        <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 text-xs text-slate-200 cursor-pointer">
-          <input type="checkbox" name="excludedHero" value="${h.name}" ${checked.has(norm(h.name)) ? 'checked' : ''} />
-          <span class="font-semibold text-white">${h.name}</span>
-          <span class="text-amber-300">${h.genLabel}</span>
-          <span class="text-slate-400 ml-auto">${h.cls}</span>
-        </label>
-      `).join('');
-    }
-
-    function saveState(payload) {
+    function saveStateToCache() {
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        logInfo('saveState() succeeded', STORAGE_KEY);
-      } catch (err) {
-        logErr('saveState() failed (localStorage blocked or full)', err);
+        const fields = {};
+        PERSISTED_INPUT_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) fields[id] = el.value;
+        });
+        const excluded = Array.from(getExcludedSet());
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ fields, excluded }));
+      } catch (_err) {
+        // Ignore storage errors in restricted or private browsing contexts
       }
     }
 
-    function loadState() {
+    function loadStateFromCache() {
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
-        logInfo('loadState() raw value', raw);
-        if (!raw) return;
-        const d = JSON.parse(raw);
-        ['unlockedGen', 'dispatchTeams', 'deploymentMode', 'availInfantry', 'availCavalry', 'availArchers', 'starterCap', 'joinerCap'].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el && d && d[id] !== undefined && d[id] !== '') {
-            el.value = d[id];
-          }
-        });
-        renderExcluded(new Set((d && d.excluded) || []));
-      } catch (err) {
-        logErr('loadState() failed', err);
-        renderExcluded(new Set());
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        return {
+          fields: parsed.fields && typeof parsed.fields === 'object' ? parsed.fields : {},
+          excluded: Array.isArray(parsed.excluded) ? parsed.excluded.map(normalizeName) : [],
+        };
+      } catch (_err) {
+        return null;
       }
     }
 
-    function assignHeroes(teams, maxGen, excluded) {
-      const pool = HERO_CATALOG.filter((h) => (h.genOrder <= 7 ? h.genOrder <= maxGen : true) && !excluded.has(norm(h.name)))
-        .sort((a, b) => b.priority - a.priority || a.genOrder - b.genOrder);
-      const used = new Set();
-      const reserved = new Set(Object.values(JOINER_STARTER_MAP).map(norm));
-      let jIdx = 0;
+    function clearCachedState() {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch (_err) {
+        // Ignore storage errors
+      }
+    }
 
-      const result = teams.map((t) => {
-        const classes = new Set();
+    function formatOffenseBadge(offenseType) {
+      if (offenseType === 'lethality') return 'Lethality';
+      if (offenseType === 'attack') return 'Attack';
+      if (offenseType === 'hybrid') return 'Atk + Leth';
+      return 'Utility';
+    }
+
+    function hasAttackAndLethalityOnTeam(heroes) {
+      const valid = (heroes || []).filter(Boolean);
+      const hasAttack = valid.some((h) => h.offenseType === 'attack' || h.offenseType === 'hybrid');
+      const hasLethality = valid.some((h) => h.offenseType === 'lethality' || h.offenseType === 'hybrid');
+      return hasAttack && hasLethality;
+    }
+
+    function renderExcludedCheckboxes(presetSet = null) {
+      const maxGen = parseInt(unlockedGenEl.value, 10) || 5;
+      genFilterPillEl.textContent = `Showing up to [Gen ${maxGen}]`;
+
+      const checkedSet = presetSet
+        ? new Set(presetSet)
+        : getExcludedSet();
+
+      const groups = [
+        { order: 1, heading: '[Gen 1] Heroes' },
+        { order: 2, heading: '[Gen 2] Heroes' },
+        { order: 3, heading: '[Gen 3] Heroes' },
+        { order: 4, heading: '[Gen 4] Heroes' },
+        { order: 5, heading: '[Gen 5] Heroes' },
+        { order: 6, heading: '[Gen 6] Heroes' },
+        { order: 7, heading: '[Gen 7] Heroes' },
+        { order: 8, heading: '[Epic] Heroes' },
+        { order: 9, heading: '[Rare] Heroes' },
+      ].filter((g) => (g.order <= 7 ? g.order <= maxGen : true));
+
+      excludedContainerEl.innerHTML = groups
+        .map((group) => {
+          const heroes = HERO_CATALOG.filter((h) => h.genOrder === group.order);
+          const cardsHtml = heroes
+            .map((hero) => {
+              const isChecked = isHeroExcluded(hero.name, checkedSet) ? 'checked' : '';
+              return `
+                <label class="flex cursor-pointer items-center justify-between gap-2.5 rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm transition hover:border-amber-500/40">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <input
+                      type="checkbox"
+                      name="excludedHero"
+                      value="${hero.name}"
+                      ${isChecked}
+                      class="h-4 w-4 shrink-0 rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-500/30"
+                    />
+                    <span class="font-semibold text-white truncate">${hero.name}</span>
+                    <span class="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 sm:px-2 py-0.5 text-[11px] font-bold text-amber-300 shrink-0">
+                      ${hero.genLabel}
+                    </span>
+                  </span>
+                  <span class="rounded-md bg-slate-800 px-2 py-1 text-[11px] sm:text-xs font-semibold text-slate-300 shrink-0">
+                    ${hero.cls} • ${formatOffenseBadge(hero.offenseType)}
+                  </span>
+                </label>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">${group.heading}</div>
+              <div class="grid grid-cols-1 gap-2 sm:gap-2.5 sm:grid-cols-2 lg:grid-cols-3">${cardsHtml}</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function syncFormVisibility() {
+      const isStarterMode = deploymentModeEl.value === 'starter_and_joiners';
+      const isCustomDist = distributionChoiceEl.value === 'custom';
+
+      starterCapFieldEl.classList.toggle('hidden', !isStarterMode);
+      customRatiosBoxEl.classList.toggle('hidden', !isCustomDist);
+      customStarterGroupEl.classList.toggle('hidden', !isStarterMode);
+    }
+
+    function showBanner(type, message) {
+      statusBannerEl.classList.remove(
+        'hidden',
+        'border-rose-500/40',
+        'bg-rose-950/50',
+        'text-rose-200',
+        'border-amber-500/40',
+        'bg-amber-950/40',
+        'text-amber-200'
+      );
+      if (type === 'error') {
+        statusBannerEl.classList.add('border-rose-500/40', 'bg-rose-950/50', 'text-rose-200');
+      } else {
+        statusBannerEl.classList.add('border-amber-500/40', 'bg-amber-950/40', 'text-amber-200');
+      }
+      statusBannerEl.textContent = message;
+    }
+
+    function hideBanner() {
+      statusBannerEl.classList.add('hidden');
+      statusBannerEl.textContent = '';
+    }
+
+    function formatHeroSlot(hero) {
+      if (!hero) return 'Empty';
+      return `${hero.name} (${hero.genLabel} ${hero.cls} • ${formatOffenseBadge(hero.offenseType)})`;
+    }
+
+    function isOffensiveOrHybrid(hero) {
+      return hero && (hero.offenseType === 'attack' || hero.offenseType === 'lethality' || hero.offenseType === 'hybrid');
+    }
+
+    /**
+     * Moderate Attack + Lethality pairing score:
+     * - Combines heroes freely across unlocked generations.
+     * - Only uses Utility heroes when no Attack, Lethality, or Hybrid hero remains in the candidate pool.
+     * - Applies a moderate bonus (+18) when completing an Attack + Lethality pair on the same team.
+     */
+    function scoreCandidateHero(candidate, currentTeamHeroes, hasAnyOffensiveInCandidates) {
+      let score = candidate.starterPriority;
+
+      if (candidate.offenseType === 'hybrid') {
+        score += 14;
+      } else if (candidate.offenseType === 'lethality' || candidate.offenseType === 'attack') {
+        score += 10;
+      } else if (hasAnyOffensiveInCandidates) {
+        score -= 200;
+      }
+
+      const validTeam = (currentTeamHeroes || []).filter(Boolean);
+      const hasAttack = validTeam.some((h) => h.offenseType === 'attack' || h.offenseType === 'hybrid');
+      const hasLethality = validTeam.some((h) => h.offenseType === 'lethality' || h.offenseType === 'hybrid');
+
+      if (!hasAttack && !hasLethality) {
+        if (isOffensiveOrHybrid(candidate)) {
+          score += 5;
+        }
+      } else if (candidate.offenseType === 'attack' && hasLethality && !hasAttack) {
+        score += 18;
+      } else if (candidate.offenseType === 'lethality' && hasAttack && !hasLethality) {
+        score += 18;
+      } else if (candidate.offenseType === 'hybrid' && (hasAttack || hasLethality)) {
+        score += 14;
+      } else if (
+        (candidate.offenseType === 'attack' && hasAttack && !hasLethality) ||
+        (candidate.offenseType === 'lethality' && hasLethality && !hasAttack)
+      ) {
+        score -= 6;
+      }
+
+      return score;
+    }
+
+    function pickBestHero(candidates, currentTeamHeroes) {
+      if (!candidates.length) return null;
+      const hasAnyOffensiveInCandidates = candidates.some(isOffensiveOrHybrid);
+      return [...candidates].sort(
+        (a, b) =>
+          scoreCandidateHero(b, currentTeamHeroes, hasAnyOffensiveInCandidates) -
+            scoreCandidateHero(a, currentTeamHeroes, hasAnyOffensiveInCandidates) ||
+          b.starterPriority - a.starterPriority ||
+          a.genOrder - b.genOrder
+      )[0];
+    }
+
+    /**
+     * Assign heroes across all unlocked generations without generation restrictions per team,
+     * keeping max 1 hero per class (Infantry, Cavalry, Archer) and moderately preferring teams
+     * that combine Attack and Lethality heroes.
+     */
+    function assignHeroesForTeams(teamSpecs, maxGen, excludedSet) {
+      const eligiblePool = HERO_CATALOG
+        .filter((h) => isHeroUnlocked(h, maxGen) && !isHeroExcluded(h.name, excludedSet))
+        .sort((a, b) => b.starterPriority - a.starterPriority || a.genOrder - b.genOrder);
+
+      const usedHeroNames = new Set();
+      const reservedForJoinerStarters = new Set(
+        Object.values(JOINER_STARTER_MAP)
+          .filter(Boolean)
+          .map((name) => normalizeName(name))
+      );
+
+      const assignments = [];
+      let joinerIndex = 0;
+
+      for (const spec of teamSpecs) {
+        const teamClassesUsed = new Set();
         const slots = [];
-        if (!t.isStarter) {
-          jIdx += 1;
-          const desig = t.teamNum === 6 ? 'Margot' : JOINER_STARTER_MAP[jIdx];
-          const hero = desig && pool.find((h) => norm(h.name) === norm(desig) && !used.has(norm(h.name)));
-          if (hero) {
-            used.add(norm(hero.name));
-            classes.add(hero.cls);
-            slots.push(hero);
-          } else if (desig) {
-            slots.push(null);
+
+        if (spec.isStarter) {
+          for (const cls of ['Infantry', 'Cavalry', 'Archer']) {
+            const nonReserved = eligiblePool.filter(
+              (h) =>
+                h.cls === cls &&
+                !usedHeroNames.has(normalizeName(h.name)) &&
+                !reservedForJoinerStarters.has(normalizeName(h.name))
+            );
+            const fallback = eligiblePool.filter(
+              (h) => h.cls === cls && !usedHeroNames.has(normalizeName(h.name))
+            );
+            const pick = pickBestHero(nonReserved.length ? nonReserved : fallback, slots);
+
+            if (pick) {
+              usedHeroNames.add(normalizeName(pick.name));
+              teamClassesUsed.add(cls);
+              slots.push(pick);
+            } else {
+              slots.push(null);
+            }
+          }
+        } else {
+          joinerIndex += 1;
+          const designatedName =
+            spec.teamNum === 6 ? 'Margot' : (JOINER_STARTER_MAP[joinerIndex] || null);
+
+          if (designatedName) {
+            const catalogHero = HERO_CATALOG.find(
+              (h) => normalizeName(h.name) === normalizeName(designatedName)
+            );
+            const availableDesignated =
+              catalogHero &&
+              isHeroUnlocked(catalogHero, maxGen) &&
+              !isHeroExcluded(catalogHero.name, excludedSet) &&
+              !usedHeroNames.has(normalizeName(catalogHero.name));
+
+            if (availableDesignated) {
+              usedHeroNames.add(normalizeName(catalogHero.name));
+              teamClassesUsed.add(catalogHero.cls);
+              slots.push(catalogHero);
+            } else {
+              slots.push(null);
+            }
+          }
+
+          for (const cls of ['Infantry', 'Cavalry', 'Archer']) {
+            if (teamClassesUsed.has(cls)) continue;
+            const nonReserved = eligiblePool.filter(
+              (h) =>
+                h.cls === cls &&
+                !usedHeroNames.has(normalizeName(h.name)) &&
+                !reservedForJoinerStarters.has(normalizeName(h.name))
+            );
+            const fallback = eligiblePool.filter(
+              (h) => h.cls === cls && !usedHeroNames.has(normalizeName(h.name))
+            );
+            const filler = pickBestHero(nonReserved.length ? nonReserved : fallback, slots);
+
+            if (filler) {
+              usedHeroNames.add(normalizeName(filler.name));
+              teamClassesUsed.add(cls);
+              slots.push(filler);
+            } else {
+              slots.push(null);
+            }
           }
         }
-        ['Infantry', 'Cavalry', 'Archer'].forEach((cls) => {
-          if (classes.has(cls)) return;
-          const cands = pool.filter((h) => h.cls === cls && !used.has(norm(h.name)) && (!t.isStarter ? !reserved.has(norm(h.name)) : true));
-          const list = cands.length ? cands : pool.filter((h) => h.cls === cls && !used.has(norm(h.name)));
-          const off = list.filter((h) => h.offenseType !== 'utility');
-          const pick = (off.length ? off : list)[0] || null;
-          if (pick) {
-            used.add(norm(pick.name));
-            classes.add(cls);
-          }
-          slots.push(pick);
+
+        assignments.push(slots);
+      }
+
+      return assignments;
+    }
+
+    function shareEvenly(amount, limits) {
+      const shares = new Array(limits.length).fill(0);
+      const order = limits.map((_, i) => i).sort((a, b) => limits[a] - limits[b]);
+      let left = amount;
+      order.forEach((i, position) => {
+        shares[i] = Math.min(limits[i], Math.floor(left / (order.length - position)));
+        left -= shares[i];
+      });
+      return shares;
+    }
+
+    function planEvenJoiners(count, cap, ratios, available) {
+      const targetInf = Math.round(cap * (ratios.inf / 100));
+      const plan = Array.from({ length: count }, () => ({ inf: 0, cav: 0, arch: 0 }));
+      const left = { ...available };
+      const give = (type, teamLimit) => {
+        const limits = plan.map((t) => Math.max(0, Math.min(teamLimit(t), cap - t.inf - t.cav - t.arch)));
+        const wanted = limits.reduce((sum, n) => sum + n, 0);
+        shareEvenly(Math.min(left[type], wanted), limits).forEach((n, i) => {
+          plan[i][type] += n;
+          left[type] -= n;
         });
-        return slots;
-      });
-      logInfo('assignHeroes() complete', { teamsCount: result.length });
-      return result;
+      };
+      give('inf', () => targetInf);
+      give('arch', () => cap - targetInf);
+      give('cav', () => cap);
+      give('inf', () => cap);
+      give('arch', () => cap);
+      return plan;
     }
 
-    const form = document.getElementById('bearForm');
-    if (!form) {
-      logErr('#bearForm element not found');
-    } else {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        logInfo('Submit event triggered');
-        try {
-          document.getElementById('statusBanner').className = 'hidden';
+    function computeTroopAllocations(params) {
+      const {
+        teamCount,
+        hasStarter,
+        starterCap,
+        joinerCap,
+        availInf,
+        availCav,
+        availArch,
+        starterRatios,
+        joinerRatios,
+        balance,
+      } = params;
 
-          const inputs = {
-            unlockedGen: parseInt(document.getElementById('unlockedGen').value, 10) || 5,
-            dispatchTeams: parseInt(document.getElementById('dispatchTeams').value, 10) || 7,
-            deploymentMode: document.getElementById('deploymentMode').value,
-            availInfantry: Math.max(0, parseInt(document.getElementById('availInfantry').value, 10) || 0),
-            availCavalry: Math.max(0, parseInt(document.getElementById('availCavalry').value, 10) || 0),
-            availArchers: Math.max(0, parseInt(document.getElementById('availArchers').value, 10) || 0),
-            starterCap: Math.max(0, parseInt(document.getElementById('starterCap').value, 10) || 0),
-            joinerCap: Math.max(0, parseInt(document.getElementById('joinerCap').value, 10) || 0),
-          };
-          logInfo('Parsed form inputs', inputs);
+      let remInf = availInf;
+      let remCav = availCav;
+      let remArch = availArch;
 
-          const excluded = getExcludedSet();
-          saveState({ ...inputs, excluded: Array.from(excluded) });
+      const teamSpecs = [];
+      const joinerCount = hasStarter ? Math.max(0, teamCount - 1) : teamCount;
 
-          let remInf = inputs.availInfantry;
-          let remCav = inputs.availCavalry;
-          let remArch = inputs.availArchers;
-          const hasStarter = inputs.deploymentMode === 'starter_and_joiners';
+      if (hasStarter) {
+        const sInfRatio = starterRatios.inf / 100;
+        const sCavRatio = starterRatios.cav / 100;
 
-          const teams = [];
-          if (hasStarter && inputs.starterCap > 0) {
-            const inf = Math.min(remInf, Math.round(inputs.starterCap * 0.1));
-            const cav = Math.min(remCav, Math.round(inputs.starterCap * 0.1));
-            const arch = Math.min(remArch, Math.max(0, inputs.starterCap - inf - cav));
-            remInf -= inf; remCav -= cav; remArch -= arch;
-            teams.push({ teamNum: 1, role: 'Rally Starter', isStarter: true, inf, cav, arch, total: inf + cav + arch });
+        const targetInf = Math.round(starterCap * sInfRatio);
+        const targetCav = Math.round(starterCap * sCavRatio);
+        const targetArch = Math.max(0, starterCap - targetInf - targetCav);
+
+        const actualInf = Math.min(remInf, targetInf);
+        const actualCav = Math.min(remCav, targetCav);
+        const actualArch = Math.min(remArch, targetArch);
+
+        remInf -= actualInf;
+        remCav -= actualCav;
+        remArch -= actualArch;
+
+        const actualTotal = actualInf + actualCav + actualArch;
+        const ratioLabel = `${starterRatios.inf}% Inf / ${starterRatios.cav}% Cav / ${starterRatios.arch}% Arch`;
+
+        teamSpecs.push({
+          teamNum: 1,
+          role: 'Rally Starter',
+          cap: starterCap,
+          isStarter: true,
+          takesSpare: false,
+          ratioLabel,
+          inf: actualInf,
+          cav: actualCav,
+          arch: actualArch,
+          total: actualTotal,
+        });
+      }
+
+      const startTeamNum = hasStarter ? 2 : 1;
+      const isEven = balance === 'even';
+      const evenPlan = isEven
+        ? planEvenJoiners(joinerCount, joinerCap, joinerRatios, { inf: remInf, cav: remCav, arch: remArch })
+        : null;
+
+      for (let j = 1; j <= joinerCount; j += 1) {
+        const teamNum = startTeamNum + j - 1;
+        const isFinalJoiner = j === joinerCount;
+
+        let inf = 0;
+        let cav = 0;
+        let arch = 0;
+
+        if (isEven) {
+          ({ inf, cav, arch } = evenPlan[j - 1]);
+          remInf -= inf;
+          remCav -= cav;
+          remArch -= arch;
+        } else if (!isFinalJoiner) {
+          const jInfTarget = Math.round(joinerCap * (joinerRatios.inf / 100));
+          const jCavTarget = Math.round(joinerCap * (joinerRatios.cav / 100));
+          const jArchTarget = Math.max(0, joinerCap - jInfTarget - jCavTarget);
+
+          inf = Math.min(remInf, jInfTarget);
+          remInf -= inf;
+
+          arch = Math.min(remArch, jArchTarget);
+          remArch -= arch;
+
+          const desiredCav = Math.min(joinerCap - inf - arch, jCavTarget);
+          cav = Math.min(remCav, desiredCav);
+          remCav -= cav;
+
+          let deficit = joinerCap - (inf + cav + arch);
+          if (deficit > 0 && remArch > 0) {
+            const addArch = Math.min(remArch, deficit);
+            arch += addArch;
+            remArch -= addArch;
+            deficit -= addArch;
           }
-
-          const joiners = hasStarter ? Math.max(0, inputs.dispatchTeams - 1) : inputs.dispatchTeams;
-          const startNum = teams.length + 1;
-          for (let j = 1; j <= joiners; j += 1) {
-            const inf = Math.min(remInf, Math.round(inputs.joinerCap * 0.01));
-            remInf -= inf;
-            const arch = Math.min(remArch, Math.round(inputs.joinerCap * 0.82));
-            remArch -= arch;
-            const cav = Math.min(remCav, Math.max(0, inputs.joinerCap - inf - arch));
-            remCav -= cav;
-            teams.push({ teamNum: startNum + j - 1, role: `Joiner ${j}`, isStarter: false, inf, cav, arch, total: inf + cav + arch });
+          if (deficit > 0 && remInf > 0) {
+            const addInf = Math.min(remInf, deficit);
+            inf += addInf;
+            remInf -= addInf;
+            deficit -= addInf;
           }
-          logInfo('Computed team allocations', { teams, remInf, remCav, remArch });
+        } else {
+          const minInfBuffer = Math.min(remInf, Math.round(joinerCap * (joinerRatios.inf / 100)));
+          inf = minInfBuffer;
+          remInf -= inf;
 
-          const assigned = assignHeroes(teams, inputs.unlockedGen, excluded);
-          document.getElementById('deploymentTableBody').innerHTML = teams.map((t, idx) => {
-            const heroes = assigned[idx].map((h) => h ? `${h.name} [${h.skillPctLabel}] (${h.genLabel} ${h.cls})` : 'Empty (0%)').join(' • ');
-            return `
-              <tr>
-                <td class="py-3 px-3 font-bold text-white">Team ${t.teamNum}</td>
-                <td class="py-3 px-3 text-slate-300">${t.role}</td>
-                <td class="py-3 px-3 tabular-nums">${t.inf.toLocaleString()} / ${t.cav.toLocaleString()} / ${t.arch.toLocaleString()}</td>
-                <td class="py-3 px-3 font-bold text-white tabular-nums">${t.total.toLocaleString()}</td>
-                <td class="py-3 px-3 text-xs text-slate-200">${heroes}</td>
-              </tr>
-            `;
-          }).join('');
+          const maxArchForBuffer = Math.max(0, joinerCap - inf);
+          arch = Math.min(remArch, maxArchForBuffer);
+          remArch -= arch;
 
-          const deployed = teams.reduce((s, t) => s + t.total, 0);
-          document.getElementById('summaryText').textContent =
-            `Deployed ${deployed.toLocaleString()} across ${teams.length} team(s) • Remaining: ${remInf.toLocaleString()} Inf, ${remCav.toLocaleString()} Cav, ${remArch.toLocaleString()} Arch`;
-          document.getElementById('outputSection').classList.remove('hidden');
-          logInfo('DOM output rendered successfully');
-        } catch (err) {
-          logErr('Error inside submit handler', err);
+          const remainingCap = Math.max(0, joinerCap - inf - arch);
+          cav = Math.min(remCav, remainingCap);
+          remCav -= cav;
+
+          let leftOver = joinerCap - (inf + cav + arch);
+          if (leftOver > 0 && remInf > 0) {
+            const extraInf = Math.min(remInf, leftOver);
+            inf += extraInf;
+            remInf -= extraInf;
+            leftOver -= extraInf;
+          }
+          if (leftOver > 0 && remArch > 0) {
+            const extraArch = Math.min(remArch, leftOver);
+            arch += extraArch;
+            remArch -= extraArch;
+            leftOver -= extraArch;
+          }
+        }
+
+        const total = inf + cav + arch;
+        teamSpecs.push({
+          teamNum,
+          role: isFinalJoiner && !isEven ? `Joiner ${j} (Gets Remaining Troops)` : `Joiner ${j}`,
+          cap: joinerCap,
+          isStarter: false,
+          takesSpare: isEven || isFinalJoiner,
+          ratioLabel: null,
+          inf,
+          cav,
+          arch,
+          total,
+        });
+      }
+
+      const required = { inf: 0, cav: 0, arch: 0 };
+      let flexibleCav = 0;
+      teamSpecs.forEach((team) => {
+        const ratios = team.isStarter ? starterRatios : joinerRatios;
+        const inf = Math.round(team.cap * (ratios.inf / 100));
+        const cav = Math.round(team.cap * (ratios.cav / 100));
+        const arch = Math.max(0, team.cap - inf - cav);
+        required.inf += inf;
+        required.arch += arch;
+        const standIns = team.takesSpare ? Math.max(0, team.arch - arch) : 0;
+        if (team.takesSpare) flexibleCav += cav;
+        else required.cav += cav;
+        team.missing = {
+          inf: Math.max(0, inf - team.inf),
+          cav: Math.max(0, cav - team.cav - standIns),
+          arch: Math.max(0, arch - team.arch),
+        };
+      });
+
+      const toTrain = {
+        inf: Math.max(0, required.inf - availInf),
+        cav: Math.max(0, required.cav - availCav),
+        arch: Math.max(0, required.arch - availArch),
+      };
+      const spareForFlexibleCav =
+        availCav + toTrain.cav - required.cav +
+        (availArch + toTrain.arch - required.arch);
+      toTrain.cav += Math.max(0, flexibleCav - spareForFlexibleCav);
+
+      return {
+        teamSpecs,
+        toTrain,
+        remInf,
+        remCav,
+        remArch,
+      };
+    }
+
+    function renderRosterPanel(maxGen, excludedSet) {
+      const rosterContainer = document.getElementById('rosterByGenContainer');
+      const subtitleEl = document.getElementById('rosterSubtitle');
+      subtitleEl.textContent = `Showing heroes available up to [Gen ${maxGen}] (any unlocked generation may be combined on the same team), labeled with generation level, troop class, and offense focus.`;
+
+      const groups = [
+        { order: 1, label: '[Gen 1]', title: 'Generation 1' },
+        { order: 2, label: '[Gen 2]', title: 'Generation 2' },
+        { order: 3, label: '[Gen 3]', title: 'Generation 3' },
+        { order: 4, label: '[Gen 4]', title: 'Generation 4' },
+        { order: 5, label: '[Gen 5]', title: 'Generation 5' },
+        { order: 6, label: '[Gen 6]', title: 'Generation 6' },
+        { order: 7, label: '[Gen 7]', title: 'Generation 7' },
+        { order: 8, label: '[Epic]', title: 'Epic Heroes' },
+        { order: 9, label: '[Rare]', title: 'Rare Heroes' },
+      ].filter((g) => (g.order <= 7 ? g.order <= maxGen : true));
+
+      rosterContainer.innerHTML = groups
+        .map((g) => {
+          const heroes = HERO_CATALOG.filter((h) => h.genOrder === g.order);
+          const items = heroes
+            .map((h) => {
+              const excluded = isHeroExcluded(h.name, excludedSet);
+              const badgeClass = excluded
+                ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
+              return `
+                <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2.5 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold text-white truncate">
+                      <span class="text-amber-300">${h.genLabel}</span> ${h.name}
+                    </div>
+                    <div class="text-slate-400 mt-0.5">${h.cls} • ${formatOffenseBadge(h.offenseType)}</div>
+                  </div>
+                  <span class="shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}">
+                    ${excluded ? 'Excluded' : 'Eligible'}
+                  </span>
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 sm:p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">${g.label} — ${g.title}</span>
+                <span class="text-xs text-slate-400">${heroes.length} heroes</span>
+              </div>
+              <div class="grid grid-cols-1 gap-2 sm:gap-2.5 sm:grid-cols-2 lg:grid-cols-3">${items}</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideBanner();
+      saveStateToCache();
+
+      const maxGen = parseInt(unlockedGenEl.value, 10) || 5;
+      const teamCount = parseInt(document.getElementById('dispatchTeams').value, 10);
+      const hasStarter = deploymentModeEl.value === 'starter_and_joiners';
+      const availInf = parseInt(document.getElementById('availInfantry').value, 10);
+      const availCav = parseInt(document.getElementById('availCavalry').value, 10);
+      const availArch = parseInt(document.getElementById('availArchers').value, 10);
+      const starterCap = parseInt(document.getElementById('starterCap').value, 10);
+      const joinerCapRaw = document.getElementById('joinerCap').value;
+      const joinerCap = parseInt(joinerCapRaw, 10);
+
+      if (!Number.isFinite(teamCount) || teamCount < 1) {
+        showBanner('error', 'Please enter a valid number of simultaneous dispatch teams (1 or more).');
+        return;
+      }
+      if ([availInf, availCav, availArch].some((n) => !Number.isFinite(n) || n < 0)) {
+        showBanner('error', 'Available Infantry, Cavalry, and Archer counts must be non-negative numbers.');
+        return;
+      }
+      if (hasStarter && (!Number.isFinite(starterCap) || starterCap < 1)) {
+        showBanner('error', 'Please enter a valid Max Troop Capacity for the Starting Rally.');
+        return;
+      }
+      if (!joinerCapRaw || !Number.isFinite(joinerCap) || joinerCap < 1) {
+        showBanner('error', 'Please explicitly enter the Max Troop Capacity for each joiner team.');
+        return;
+      }
+
+      let starterRatios = { inf: 10, cav: 10, arch: 80 };
+      let joinerRatios = { inf: 1, cav: 17, arch: 82 };
+
+      if (distributionChoiceEl.value === 'custom') {
+        const jInf = parseFloat(document.getElementById('joinerInfPct').value) || 0;
+        const jCav = parseFloat(document.getElementById('joinerCavPct').value) || 0;
+        const jArch = parseFloat(document.getElementById('joinerArchPct').value) || 0;
+        const jSum = jInf + jCav + jArch;
+        if (Math.abs(jSum - 100) > 0.01) {
+          showBanner('error', `Custom joiner ratios must sum to 100% (currently ${jSum}%).`);
+          return;
+        }
+        joinerRatios = { inf: jInf, cav: jCav, arch: jArch };
+
+        if (hasStarter) {
+          const sInf = parseFloat(document.getElementById('starterInfPct').value) || 0;
+          const sCav = parseFloat(document.getElementById('starterCavPct').value) || 0;
+          const sArch = parseFloat(document.getElementById('starterArchPct').value) || 0;
+          const sSum = sInf + sCav + sArch;
+          if (Math.abs(sSum - 100) > 0.01) {
+            showBanner('error', `Custom rally starter ratios must sum to 100% (currently ${sSum}%).`);
+            return;
+          }
+          starterRatios = { inf: sInf, cav: sCav, arch: sArch };
+        }
+      }
+
+      const excludedSet = getExcludedSet();
+      const { teamSpecs, toTrain, remInf, remCav, remArch } = computeTroopAllocations({
+        teamCount,
+        hasStarter,
+        starterCap,
+        joinerCap,
+        availInf,
+        availCav,
+        availArch,
+        starterRatios,
+        joinerRatios,
+        balance: document.getElementById('teamBalance').value,
+      });
+
+      const heroAssignments = assignHeroesForTeams(teamSpecs, maxGen, excludedSet);
+
+      const shortfalls = teamSpecs.filter((t) => !t.isStarter && t.total < t.cap);
+      if (shortfalls.length > 0) {
+        showBanner(
+          'warn',
+          `Note: Total troop reserves were insufficient to fill ${shortfalls.length} joiner team(s) to the exact cap of ${joinerCap.toLocaleString()}. Allocated remaining available troops without exceeding inventory.`
+        );
+      }
+
+      let combinedPairTeams = 0;
+
+      const tbody = document.getElementById('deploymentTableBody');
+      const mdLines = [
+        '| Team | Role | Cap | Relative (%) & Absolute Troops | Total | Assigned Heroes |',
+        '| :--- | :--- | ---: | :--- | ---: | :--- |',
+      ];
+
+      tbody.innerHTML = teamSpecs
+        .map((team, idx) => {
+          const teamHeroes = heroAssignments[idx];
+          const heroesText = teamHeroes.map(formatHeroSlot).join(' • ');
+          const hasCombinedAtkLeth = hasAttackAndLethalityOnTeam(teamHeroes);
+          if (hasCombinedAtkLeth) combinedPairTeams += 1;
+          const pairBadge = hasCombinedAtkLeth
+            ? '<span class="inline-block mt-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">Atk + Leth Combined</span>'
+            : '<span class="inline-block mt-1 rounded-md border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-400">Single / Partial Stat</span>';
+
+          const relLabel = buildRelativeLabel(team);
+          const absLabel = buildAbsoluteLabel(team);
+
+          const missingLabel = buildMissingLabel(team);
+          const missingClass = missingLabel.startsWith('✓') ? 'text-emerald-300' : 'text-rose-300';
+
+          const distCell = `
+            <div class="font-semibold text-amber-300">${relLabel}</div>
+            <div class="text-xs text-slate-300 tabular-nums mt-0.5">${absLabel}</div>
+            <div class="text-xs font-semibold tabular-nums mt-0.5 ${missingClass}">${missingLabel}</div>
+          `;
+
+          const mdDist = `${relLabel} (${absLabel}); ${missingLabel}${hasCombinedAtkLeth ? ' [Atk+Leth]' : ''}`;
+
+          mdLines.push(
+            `| Team ${team.teamNum} | ${team.role} | ${team.cap.toLocaleString()} | ${mdDist} | ${team.total.toLocaleString()} | ${heroesText} |`
+          );
+
+          return `
+            <tr class="hover:bg-slate-900/60">
+              <td class="px-3.5 sm:px-4 py-3.5 font-bold text-white whitespace-nowrap">Team ${team.teamNum}</td>
+              <td class="px-3.5 sm:px-4 py-3.5 text-slate-200 whitespace-nowrap">${team.role}</td>
+              <td class="px-3.5 sm:px-4 py-3.5 font-semibold text-slate-200 tabular-nums whitespace-nowrap">${team.cap.toLocaleString()}</td>
+              <td class="px-3.5 sm:px-4 py-3.5">${distCell}</td>
+              <td class="px-3.5 sm:px-4 py-3.5 font-bold text-white tabular-nums whitespace-nowrap">${team.total.toLocaleString()}</td>
+              <td class="px-3.5 sm:px-4 py-3.5 text-xs leading-relaxed text-slate-200">
+                <div>${heroesText}</div>
+                ${pairBadge}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const pairSummaryLabel = `${combinedPairTeams} of ${teamSpecs.length} team(s) have Atk + Leth Combined`;
+      document.getElementById('pairSummary').textContent = pairSummaryLabel;
+
+      const totalDeployed = teamSpecs.reduce((sum, t) => sum + t.total, 0);
+      document.getElementById('metricDeployed').textContent = totalDeployed.toLocaleString();
+      document.getElementById('metricDeployedSub').textContent = `Across ${teamSpecs.length} team(s)`;
+      document.getElementById('metricRemInf').textContent = remInf.toLocaleString();
+      document.getElementById('metricRemCav').textContent = remCav.toLocaleString();
+      document.getElementById('metricRemArch').textContent = remArch.toLocaleString();
+      document.getElementById('metricArcherDrainStatus').textContent =
+        remArch === 0 ? 'Archer reserves fully drained (0 left)' : `${remArch.toLocaleString()} Archers remaining`;
+
+      mdLines.push(
+        '',
+        pairSummaryLabel,
+        `Remaining Reserves: ${remInf.toLocaleString()} Infantry, ${remCav.toLocaleString()} Cavalry, ${remArch.toLocaleString()} Archers.`
+      );
+      const trainLabel = buildTrainLabel(toTrain);
+      document.getElementById('trainSummary').textContent = trainLabel;
+      document.getElementById('trainNote').classList.toggle('hidden', trainLabel.startsWith('✓'));
+      mdLines.push(trainLabel);
+      latestCopyText = mdLines.join('\n');
+
+      renderRosterPanel(maxGen, excludedSet);
+      outputSectionEl.classList.remove('hidden');
+      outputSectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    formEl.addEventListener('input', saveStateToCache);
+    formEl.addEventListener('change', saveStateToCache);
+
+    unlockedGenEl.addEventListener('change', () => {
+      renderExcludedCheckboxes();
+      saveStateToCache();
+      if (!outputSectionEl.classList.contains('hidden')) {
+        const currentGen = parseInt(unlockedGenEl.value, 10) || 5;
+        renderRosterPanel(currentGen, getExcludedSet());
+      }
+    });
+
+    deploymentModeEl.addEventListener('change', syncFormVisibility);
+    distributionChoiceEl.addEventListener('change', syncFormVisibility);
+
+    document.getElementById('resetFormBtn').addEventListener('click', () => {
+      clearCachedState();
+      formEl.reset();
+      unlockedGenEl.value = '5';
+      renderExcludedCheckboxes(DEFAULT_EXCLUDED);
+      syncFormVisibility();
+      hideBanner();
+      outputSectionEl.classList.add('hidden');
+    });
+
+    document.getElementById('copySummaryBtn').addEventListener('click', () => {
+      if (!latestCopyText) return;
+      const ta = document.createElement('textarea');
+      ta.value = latestCopyText;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const fb = document.getElementById('copyFeedback');
+        fb.textContent = 'Copied deployment table and remaining reserves to clipboard.';
+        fb.classList.remove('hidden');
+        setTimeout(() => fb.classList.add('hidden'), 3000);
+      } catch (_err) {
+        showBanner('warn', 'Could not copy automatically; select and copy from the table above.');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    });
+
+    const cachedState = loadStateFromCache();
+    if (cachedState && cachedState.fields) {
+      PERSISTED_INPUT_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (id === 'joinerCap' && cachedState.fields[id] === '') return;
+        if (el && Object.prototype.hasOwnProperty.call(cachedState.fields, id) && cachedState.fields[id] !== undefined) {
+          el.value = cachedState.fields[id];
         }
       });
     }
-
-    document.getElementById('unlockedGen').addEventListener('change', () => {
-      logInfo('unlockedGen changed');
-      renderExcluded();
-    });
-    document.getElementById('deploymentMode').addEventListener('change', (e) => {
-      logInfo('deploymentMode changed', e.target.value);
-      document.getElementById('starterCapField').classList.toggle('hidden', e.target.value !== 'starter_and_joiners');
-    });
-    document.getElementById('resetFormBtn').addEventListener('click', () => {
-      logInfo('Reset button clicked');
-      try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) { logErr('Reset localStorage error', err); }
-      document.getElementById('bearForm').reset();
-      renderExcluded(new Set());
-      document.getElementById('starterCapField').classList.remove('hidden');
-      document.getElementById('outputSection').classList.add('hidden');
-    });
-
-    logInfo('DOM ready, initializing');
-    loadState();
-    if (!document.getElementById('excludedHeroesContainer').innerHTML) renderExcluded(new Set());
-    document.getElementById('starterCapField').classList.toggle('hidden', document.getElementById('deploymentMode').value !== 'starter_and_joiners');
+    renderExcludedCheckboxes(cachedState ? cachedState.excluded : DEFAULT_EXCLUDED);
+    syncFormVisibility();
   </script>
 </body>
 </html>
