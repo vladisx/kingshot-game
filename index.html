@@ -277,6 +277,16 @@
           <summary class="cursor-pointer text-sm font-semibold text-amber-300">Advanced: calculate the split from your troop stats (experimental)</summary>
           <div class="space-y-3 pt-3">
             <p class="text-xs text-slate-400">Enter each troop type's tier and the Attack and Lethality bonuses shown in the game. The result is an estimate from a community damage model, not official game data. It ignores how many troops you have.</p>
+            <details id="advHelp" class="rounded-xl border border-slate-700 bg-slate-900/60 p-3 text-xs text-slate-300">
+              <summary class="cursor-pointer font-semibold text-amber-200">How to use this and where to find the numbers</summary>
+              <div class="space-y-2 pt-2 leading-relaxed">
+                <p><strong>What this does:</strong> estimates the infantry, cavalry and archer split that deals the most damage, using a community model.</p>
+                <p><strong>Tier and True Gold:</strong> choose them for the troops you send. You can check them in your Barracks, Stable and Range.</p>
+                <p><strong>Attack and Lethality bonuses:</strong> open a bear rally battle report and find the stat bonuses. Enter 350.5 for "+350.5%". Take all six numbers from the same report, with the heroes you normally send.</p>
+                <p><strong>Then:</strong> press Calculate best split, followed by Calculate Deployment. To go back, set Distribution Mode to Automatic.</p>
+                <p><strong>Limits:</strong> this is not official game data, and it ignores how many troops you have. Compare the result in real battles.</p>
+              </div>
+            </details>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div class="grid grid-cols-2 gap-2">
                 <label class="block text-xs font-semibold text-slate-300">Infantry tier
