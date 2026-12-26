@@ -757,14 +757,15 @@
                       class="h-4 w-4 shrink-0 rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-500/30"
                     />
                     <img src="images/heroes/${hero.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png" alt="" width="32" height="32" loading="lazy" class="h-8 w-8 shrink-0 rounded-lg object-cover" onerror="this.remove()" />
-                    <span class="font-semibold text-white truncate">${hero.name}</span>
-                    <span class="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 sm:px-2 py-0.5 text-[11px] font-bold text-amber-300 shrink-0">
-                      ${hero.genLabel}
+                    <span class="min-w-0">
+                      <span class="block font-semibold text-white break-words">${hero.name}</span>
+                      <span class="mt-1 flex flex-wrap items-center gap-1">
+                        <span class="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-300">${hero.genLabel}</span>
+                        <span class="rounded-md bg-slate-800 px-1.5 py-0.5 text-[11px] font-semibold text-slate-300">${hero.cls} • ${formatOffenseBadge(hero.offenseType)}</span>
+                      </span>
                     </span>
                   </span>
-                  <span class="rounded-md bg-slate-800 px-2 py-1 text-[11px] sm:text-xs font-semibold text-slate-300 shrink-0">
-                    ${hero.cls} • ${formatOffenseBadge(hero.offenseType)}
-                  </span>
+                  <button type="button" data-hero="${hero.name}" aria-label="Skills of ${hero.name}" class="hero-info h-7 w-7 shrink-0 rounded-full border border-slate-600 text-slate-300 hover:border-amber-400 hover:text-amber-300">ⓘ</button>
                 </label>
               `;
             })
@@ -1517,6 +1518,504 @@
       document.getElementById('advResult').textContent =
         `Infantry ${inf}% / Cavalry ${cav}% / Archers ${arch}%. Filled into Custom Ratios below; press Calculate Deployment.`;
     });
+
+    // Expedition skills at level 5, summarised from kingshotwiki.com hero pages (not checked in game)
+    const HERO_SKILLS = {
+     "Quinn": [
+      [
+       "Precision Shot",
+       "Troops' damage taken -20%"
+      ],
+      [
+       "Burst Fire",
+       "Soldiers: 50% chance to deal +50% damage"
+      ]
+     ],
+     "Amane": [
+      [
+       "Tri-Phalanx",
+       "Squads' Attack +25%"
+      ]
+     ],
+     "Yeonwoo": [
+      [
+       "On Guard",
+       "Squads' Lethality +25%"
+      ]
+     ],
+     "Gordon": [
+      [
+       "Super Nutrients",
+       "Squads' Health +25%"
+      ],
+      [
+       "Trash Talk",
+       "Squads' Attack +25%"
+      ]
+     ],
+     "Chenko": [
+      [
+       "Stand of Arms",
+       "Squads' Lethality +25%"
+      ],
+      [
+       "Shield Wall",
+       "Troops' damage taken -20%"
+      ]
+     ],
+     "Fahd": [
+      [
+       "Desert Eclipse",
+       "Enemy squads' damage dealt -20%"
+      ]
+     ],
+     "Howard": [
+      [
+       "Defenders' Edge",
+       "Troops' damage taken -20%"
+      ],
+      [
+       "Weaken",
+       "Enemy squads' Attack -20%"
+      ]
+     ],
+     "Saul": [
+      [
+       "Taskforce Training",
+       "Squads' Defense +10% and Health +15%"
+      ],
+      [
+       "Positional Batter",
+       "Squads' Lethality +25%"
+      ],
+      [
+       "Defend to Attack",
+       "Defender troops' Attack +15%"
+      ]
+     ],
+     "Jabel": [
+      [
+       "Rally Flag",
+       "40% chance for squads to take 50% less damage"
+      ],
+      [
+       "Hero's Domain",
+       "50% chance for squads to deal +50% damage"
+      ],
+      [
+       "Youthful Rage",
+       "Squads' Lethality +25%"
+      ],
+      [
+       "Divine Strength",
+       "Defender troops' Lethality +15%"
+      ]
+     ],
+     "Helga": [
+      [
+       "Oath of Guardian",
+       "40% chance for squads to take 50% less damage"
+      ],
+      [
+       "Echoes of Valhalla",
+       "Squads' Attack +25%"
+      ],
+      [
+       "Nature's Balance",
+       "Squads' Lethality +25%"
+      ],
+      [
+       "Zeal",
+       "Rally troops' Lethality +15%"
+      ]
+     ],
+     "Amadeus": [
+      [
+       "Battle Ready",
+       "Squads' Lethality +25%"
+      ],
+      [
+       "Way of the Blade",
+       "Squads' Attack +25%"
+      ],
+      [
+       "Unrighteous Strike",
+       "40% chance for squads to deal +50% damage"
+      ],
+      [
+       "Discernment",
+       "Rally Attack +15%"
+      ]
+     ],
+     "Marlin": [
+      [
+       "Wild Card",
+       "40% chance for squads to deal +50% damage"
+      ],
+      [
+       "Rumhead",
+       "20% chance on attack: enemy Lethality -50% for 2 turns"
+      ],
+      [
+       "Dynamo",
+       "50% chance for squads to deal +50% damage"
+      ],
+      [
+       "Admiral of the Line",
+       "Rally squads' Lethality +15%"
+      ]
+     ],
+     "Hilde": [
+      [
+       "Noble Path",
+       "Squads' Attack +15% and Defense +10%"
+      ],
+      [
+       "Elixir of Strength",
+       "25% chance for squad attacks to deal 200% bonus damage"
+      ],
+      [
+       "Trial by Fire",
+       "40% chance for squads to take 50% less damage"
+      ],
+      [
+       "Fortitude",
+       "Defender squads' Health +15%"
+      ]
+     ],
+     "Zoe": [
+      [
+       "Sundering Wound",
+       "20% chance per attack: 40% damage per turn for 3 turns"
+      ],
+      [
+       "Stoic",
+       "Squads' Attack +25%"
+      ],
+      [
+       "Infinite Arsenal",
+       "50% chance per attack: enemy damage taken +50%"
+      ],
+      [
+       "Dark Lady",
+       "Defender squads' Attack +15%"
+      ]
+     ],
+     "Petra": [
+      [
+       "Evil Eye",
+       "50% chance on attack: target takes +50% damage"
+      ],
+      [
+       "The Favor",
+       "50% chance for squads' Attack +50%"
+      ],
+      [
+       "The Shield",
+       "40% chance for squads to take 50% less damage"
+      ],
+      [
+       "Cosmic Eye",
+       "Rally squads' Attack +15%"
+      ]
+     ],
+     "Eric": [
+      [
+       "Holy Warrior",
+       "Enemy squads' Attack -20%"
+      ],
+      [
+       "Conviction",
+       "Squads' damage taken -20%"
+      ],
+      [
+       "Exhortation",
+       "Squads' Health +25%"
+      ],
+      [
+       "Vanguard",
+       "Defender squad's Defense +15%"
+      ]
+     ],
+     "Rosa": [
+      [
+       "Chaos Gambit",
+       "40% chance for squads to deal +50% damage"
+      ],
+      [
+       "Rose of War",
+       "Enemy squads' damage dealt -20%"
+      ],
+      [
+       "Golden Rhythm",
+       "Archers' total Attack +30%"
+      ],
+      [
+       "Perihelion",
+       "Rally squads' Lethality +15%"
+      ]
+     ],
+     "Margot": [
+      [
+       "Warbringer",
+       "Squads' Attack +25%"
+      ],
+      [
+       "Subterfuge",
+       "Squads get 20% chance to dodge normal attacks"
+      ],
+      [
+       "Sleight Hand",
+       "Cavalry: 25% chance of extra attack at 200% damage"
+      ],
+      [
+       "Pugilist",
+       "Defender squads' Lethality +15%"
+      ]
+     ],
+     "Alcar": [
+      [
+       "Rescuing Hands",
+       "Every 5 turns: Inf and Archer damage taken -70% for 2 turns"
+      ],
+      [
+       "Praetorian Will",
+       "Damage dealt: Infantry +100%, Cavalry and Archer +10%"
+      ],
+      [
+       "Carpe Diem",
+       "Infantry damage +60%; target damage taken +25% for 1 turn"
+      ],
+      [
+       "Vow of Honor",
+       "Defender squads' Health +15%"
+      ]
+     ],
+     "Vivian": [
+      [
+       "Crouching Tiger",
+       "Enemy damage taken +25% when squads attack"
+      ],
+      [
+       "Focus Fire",
+       "Every 4th attack: +100% damage; target takes +15% next hit"
+      ],
+      [
+       "Trap of Greed",
+       "Archers: +60% damage on one of every 4 attacks"
+      ],
+      [
+       "Money Driven",
+       "Defender squad's Defense +15%"
+      ]
+     ],
+     "Thrud": [
+      [
+       "Battle Hunger",
+       "Inf and Archers: damage taken -15%, damage dealt +15%"
+      ],
+      [
+       "Reckless Charge",
+       "Cavalry: 20% chance to deal +100% damage"
+      ],
+      [
+       "Ancestral Guidance",
+       "Every 4 Cav attacks: dealt +25%, taken -25% for 2 turns"
+      ],
+      [
+       "Wolf-Kissed",
+       "Rally Lethality +15% when Thrud starts the rally"
+      ]
+     ],
+     "Long Fei": [
+      [
+       "Mighty Paragon",
+       "40% chance for squads to take 50% less damage"
+      ],
+      [
+       "Celestial Sustenance",
+       "Squads' Defense +25%"
+      ],
+      [
+       "Art of War",
+       "25% chance for squad attacks to deal 200% bonus damage"
+      ]
+     ],
+     "Yang": [
+      [
+       "Avalanche",
+       "Every 4 turns: squads strike again for 100% damage"
+      ],
+      [
+       "Ice Zone",
+       "Archers: 40% chance of +100% bonus damage"
+      ],
+      [
+       "Ambush",
+       "40% chance for squads' damage dealt +50%"
+      ],
+      [
+       "Offensive Defense",
+       "Rally Lethality +15% when Yang starts the rally"
+      ]
+     ],
+     "Sophia": [
+      [
+       "Arcane Pact",
+       "40% chance each turn to halve squad damage taken"
+      ],
+      [
+       "Terror - Deathblow",
+       "Terrified enemies take +200% Cavalry damage, periodically"
+      ],
+      [
+       "Terror - Annihilation",
+       "Squads deal +75% damage to Terrified targets"
+      ],
+      [
+       "Queen of Night",
+       "Defender squad's Lethality +15%"
+      ]
+     ],
+     "Triton": [
+      [
+       "Command of Power",
+       "Squads' Defense +25%"
+      ],
+      [
+       "Warfare of Power",
+       "Squads' skill damage +30%"
+      ],
+      [
+       "Oath of Power",
+       "Health: Infantry +20%, Cavalry and Archer +30%"
+      ],
+      [
+       "Whale Call",
+       "Defender squad's Defense +15%"
+      ]
+     ],
+     "Wee & Woo": [
+      [
+       "Artillerymen",
+       "Squad Attack +15% and Lethality +10%"
+      ],
+      [
+       "Chain Shelling",
+       "Damage to Archers +30%, to Infantry +25%"
+      ],
+      [
+       "Boom Boom",
+       "50% chance for squad attacks to deal +50% damage"
+      ],
+      [
+       "Landmines",
+       "Defender squad's Attack +15%"
+      ]
+     ],
+     "Ava": [
+      [
+       "Dissolution",
+       "Enemy squad's Defense -25%"
+      ],
+      [
+       "Chiaroscuro",
+       "Every 4 turns: enemies take +50% damage for 2 turns"
+      ],
+      [
+       "Light and Cold",
+       "Soldiers' Lethality +25%"
+      ],
+      [
+       "Color Storm",
+       "Rally Lethality +15% when Ava starts the rally"
+      ]
+     ],
+     "Charles": [
+      [
+       "Nimble Soul",
+       "50% chance to take 50% less damage"
+      ],
+      [
+       "Intimidation",
+       "Enemy squad's Lethality -20%"
+      ],
+      [
+       "Iron Bodies",
+       "Squad damage taken -20%"
+      ],
+      [
+       "Great Justice",
+       "Squad Health +25%"
+      ],
+      [
+       "Shock and Awe",
+       "Defender squad's Health +15%"
+      ]
+     ],
+     "Jaeger": [
+      [
+       "The Tempest",
+       "20% chance: squads' damage dealt +40% for 3 turns"
+      ],
+      [
+       "The Resistance",
+       "20% chance on attack: enemy Lethality -50% for 2 turns"
+      ],
+      [
+       "The Celebration",
+       "Squads' Health +25%"
+      ],
+      [
+       "Hymn to Survival",
+       "Defender squads' Health +15%"
+      ]
+     ]
+    };
+
+    // One shared tip: hover or focus shows it, click or tap keeps it open
+    const heroTip = document.createElement('div');
+    heroTip.id = 'heroTip';
+    heroTip.setAttribute('role', 'tooltip');
+    heroTip.style.cssText = 'position:fixed;z-index:50;display:none;width:min(320px,calc(100vw - 16px));max-height:70vh;overflow:auto;padding:12px;border-radius:12px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-size:12px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.6)';
+    document.body.appendChild(heroTip);
+    let pinnedInfo = null;
+
+    function showHeroTip(btn) {
+      const name = btn.dataset.hero;
+      const add = (tag, text, css) => {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        el.style.cssText = css || '';
+        heroTip.appendChild(el);
+      };
+      heroTip.textContent = '';
+      add('div', name, 'font-weight:700;font-size:14px;color:#fcd34d;margin-bottom:6px');
+      (HERO_SKILLS[name] || []).forEach(([skill, effect]) => add('div', `${skill}: ${effect}`, 'margin-bottom:4px'));
+      if (!HERO_SKILLS[name]) add('div', 'No battle expedition skills found.');
+      else add('div', 'Level 5 values from kingshotwiki.com, not checked in game.', 'color:#94a3b8;margin-top:6px');
+      heroTip.style.display = 'block';
+      const r = btn.getBoundingClientRect();
+      const below = r.bottom + 6;
+      const top = below + heroTip.offsetHeight > window.innerHeight ? r.top - heroTip.offsetHeight - 6 : below;
+      heroTip.style.top = `${Math.max(8, top)}px`;
+      heroTip.style.left = `${Math.max(8, Math.min(r.right - heroTip.offsetWidth, window.innerWidth - heroTip.offsetWidth - 8))}px`;
+    }
+    function hideHeroTip() {
+      pinnedInfo = null;
+      heroTip.style.display = 'none';
+    }
+    const infoButton = (e) => e.target.closest && e.target.closest('.hero-info');
+    document.addEventListener('mouseover', (e) => { if (!pinnedInfo && infoButton(e)) showHeroTip(infoButton(e)); });
+    document.addEventListener('mouseout', (e) => { if (!pinnedInfo && infoButton(e)) hideHeroTip(); });
+    document.addEventListener('focusin', (e) => { if (!pinnedInfo && infoButton(e)) showHeroTip(infoButton(e)); });
+    document.addEventListener('click', (e) => {
+      const btn = infoButton(e);
+      if (btn && btn !== pinnedInfo) { pinnedInfo = btn; showHeroTip(btn); }
+      else if (!heroTip.contains(e.target)) hideHeroTip();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideHeroTip(); });
+    window.addEventListener('scroll', (e) => { if (e.target !== heroTip) hideHeroTip(); }, true);
 
     const cachedState = loadStateFromCache();
     if (cachedState && cachedState.fields) {
