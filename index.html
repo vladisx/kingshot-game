@@ -270,6 +270,7 @@
           >
             <option value="in_order" selected>Fill teams in order</option>
             <option value="even">Spread evenly across joiners</option>
+            <option value="keep_ratio">Keep my ratio (spare troops stay unused)</option>
           </select>
         </div>
 
@@ -1060,6 +1061,7 @@
 
       const startTeamNum = hasStarter ? 2 : 1;
       const isEven = balance === 'even';
+      const keepRatio = balance === 'keep_ratio';
       const evenPlan = isEven
         ? planEvenJoiners(joinerCount, joinerCap, joinerRatios, { inf: remInf, cav: remCav, arch: remArch })
         : null;
@@ -1077,7 +1079,7 @@
           remInf -= inf;
           remCav -= cav;
           remArch -= arch;
-        } else if (!isFinalJoiner) {
+        } else if (!isFinalJoiner || keepRatio) {
           const jInfTarget = Math.round(joinerCap * (joinerRatios.inf / 100));
           const jCavTarget = Math.round(joinerCap * (joinerRatios.cav / 100));
           const jArchTarget = Math.max(0, joinerCap - jInfTarget - jCavTarget);
@@ -1136,10 +1138,10 @@
         const total = inf + cav + arch;
         teamSpecs.push({
           teamNum,
-          role: isFinalJoiner && !isEven ? `Joiner ${j} (Gets Remaining Troops)` : `Joiner ${j}`,
+          role: isFinalJoiner && !isEven && !keepRatio ? `Joiner ${j} (Gets Remaining Troops)` : `Joiner ${j}`,
           cap: joinerCap,
           isStarter: false,
-          takesSpare: isEven || isFinalJoiner,
+          takesSpare: isEven || (isFinalJoiner && !keepRatio),
           ratioLabel: null,
           inf,
           cav,
